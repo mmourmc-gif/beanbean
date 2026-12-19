@@ -771,6 +771,31 @@
     .toast-undo { color: var(--butter); font-weight: 900; }
 
     .empty-msg { text-align: center; color: var(--muted); font-size: 13px; padding: 18px 0; font-family: var(--font-mono); }
+.frozen-fields { opacity: 0.34; pointer-events: none; filter: grayscale(0.4); transition: 0.2s; }
+    .pad-timer-btn {
+      width: 44px; height: 46px; border-radius: 14px; flex-shrink: 0;
+      background: var(--surface-2); border: 1px solid var(--border);
+      font-size: 17px; display: grid; place-items: center;
+      transition: transform 0.22s var(--spring), background 0.15s;
+    }
+    .pad-timer-btn.active { background: var(--sky); color: var(--ink); border-color: var(--sky); }
+    .pad-timer-panel {
+      display: none; flex-direction: column; gap: 8px;
+      background: #141417; border: 1px solid #3A3A44; border-radius: 16px; padding: 11px;
+    }
+    .pad-timer-panel.open { display: flex; animation: floatNotchPop 0.24s var(--spring); }
+    .timer-live-clock {
+      font-family: var(--font-mono); font-size: 13px; font-weight: 800;
+      padding: 4px 8px; border-radius: 8px; background: var(--bg); border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .timer-live-clock.running { color: var(--sky); border-color: rgba(164, 199, 212, 0.45); }
+    .timer-live-clock.overtime { color: var(--coral); border-color: rgba(232, 131, 92, 0.55); }
+    .timer-live-clock.paused { color: var(--butter); border-color: rgba(245, 235, 145, 0.4); }
+    .tbtn.start-t { color: var(--lime); border-color: rgba(226, 243, 166, 0.35); }
+    .tbtn.pause-t { color: var(--butter); border-color: rgba(245, 235, 145, 0.35); }
+    .tbtn.stop-t { color: var(--coral); border-color: rgba(232, 131, 92, 0.4); }
+    .tbtn.time-edit-pill { color: var(--sky); border-color: rgba(164, 199, 212, 0.3); font-size: 11px; padding: 4px 7px; }
 
     @media (min-width: 860px) {
       .app { padding: 20px 28px 36px; }
@@ -865,6 +890,16 @@
 
           <div id="mobile-pad-slot"></div>
 
+          <div class="card" id="active-timers-card" style="display:none;">
+            <div class="card-head">
+              <div class="card-title">
+                <span>進行中計時（隨機項目）</span>
+                <span class="mono-badge" id="active-timers-count">0</span>
+              </div>
+            </div>
+            <div class="task-list" id="active-timers-list"></div>
+          </div>
+
           <div class="card">
             <div class="card-head">
               <div class="card-title">
@@ -909,6 +944,7 @@
                   <span class="unit">豆</span>
                 </div>
               </div>
+              <button class="pad-timer-btn" id="pad-timer-toggle" title="隨機計時">⏱</button>
             </div>
 
             <div class="pad-extras">
@@ -917,6 +953,31 @@
                 <button class="set-btn" id="pad-save-preset-btn" title="設為常設按鈕">設</button>
               </div>
               <input type="text" class="mini-input" id="pad-note" placeholder="註記 (選填)" />
+            </div>
+
+            <div class="pad-timer-panel" id="pad-timer-panel">
+              <div style="display:flex;align-items:center;justify-content:space-between;font-size:11px;color:var(--muted);font-weight:700;">
+                <span>隨機項目計時（可多項同時）</span>
+                <button id="close-pad-timer-btn" style="color:var(--muted);font-size:13px;">✕</button>
+              </div>
+              <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                <span style="font-size:11px;color:var(--muted);">目標(分)</span>
+                <input type="number" min="1" id="pt-safe" class="mini-input" value="10" style="width:60px;text-align:center;font-family:var(--font-mono);" />
+                <button class="mono-badge pt-quick-min" data-min="5" style="cursor:pointer;">5分</button>
+                <button class="mono-badge pt-quick-min" data-min="10" style="cursor:pointer;">10分</button>
+                <button class="mono-badge pt-quick-min" data-min="15" style="cursor:pointer;">15分</button>
+                <button class="mono-badge pt-quick-min" data-min="30" style="cursor:pointer;">30分</button>
+              </div>
+              <div style="display:grid;grid-template-columns:1.2fr 0.8fr 0.8fr;gap:6px;">
+                <select id="pt-cond" class="mini-input">
+                  <option value="overtime">逾時罰</option>
+                  <option value="early">提早賞</option>
+                  <option value="both">內賞外罰</option>
+                </select>
+                <input type="number" step="0.5" min="0" id="pt-rate" class="mini-input" value="1" placeholder="每分豆" title="每分豆" />
+                <input type="number" step="0.5" min="0" id="pt-rew" class="mini-input" value="0" placeholder="達標賞" title="達標固定賞" />
+              </div>
+              <button class="btn-primary" id="pt-start-btn" style="padding:9px 14px;font-size:13px;">▶ 開始計時</button>
             </div>
 
             <div class="freq-row" id="freq-chips"></div>
@@ -964,13 +1025,13 @@
               </div>
 
               <div id="t-preset-fields" style="display:flex;flex-direction:column;gap:8px;">
-                <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+                <div id="t-preset-upper" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
                   <div>
                     <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">未完成(罰)</div>
                     <input type="number" step="0.5" min="0" class="input-field" id="t-partial" value="1" />
                   </div>
                   <div>
-                    <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">沒做/基準</div>
+                    <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">沒做(罰)</div>
                     <input type="number" step="0.5" min="0" class="input-field" id="t-missed" value="1" />
                   </div>
                   <div>
@@ -979,15 +1040,20 @@
                   </div>
                 </div>
                 <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-                  <label class="check-pill" style="flex:1;">
+                  <label class="check-pill">
                     <input type="checkbox" id="t-use-slider" />
-                    <span>拉把(0.5單位) 最高</span>
-                    <input type="number" min="1" max="20" value="5" id="t-slider-max" style="width:44px;background:var(--surface-2);border:1px solid var(--border);border-radius:6px;padding:2px 4px;text-align:center;" onclick="event.stopPropagation();" />
+                    <span>拉把(0.5單位)</span>
                   </label>
-                  <select id="t-slider-type" class="input-field" style="width:auto;">
-                    <option value="penalty">拉把：罰</option>
-                    <option value="reward">拉把：賞</option>
-                  </select>
+                  <div id="t-slider-opts" style="display:none;flex:1;gap:6px;align-items:center;flex-wrap:wrap;">
+                    <span style="font-size:11px;color:var(--muted);">每單位</span>
+                    <input type="number" step="0.5" min="0.5" value="1" id="t-slider-unit" style="width:52px;background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:6px;text-align:center;" />
+                    <span style="font-size:11px;color:var(--muted);">最高</span>
+                    <input type="number" min="1" max="20" value="5" id="t-slider-max" style="width:48px;background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:6px;text-align:center;" />
+                    <select id="t-slider-type" class="input-field" style="width:auto;padding:7px 10px;">
+                      <option value="penalty">拉把：罰</option>
+                      <option value="reward">拉把：賞</option>
+                    </select>
+                  </div>
                 </div>
               </div>
 
@@ -998,6 +1064,7 @@
                     <select id="t-timer-ref" class="input-field">
                       <option value="start">起 (到課)</option>
                       <option value="end">訖 (收拾)</option>
+                      <option value="stopwatch">純計時 (開始/暫停/結束)</option>
                     </select>
                   </div>
                   <div>
@@ -1011,7 +1078,7 @@
                 </div>
                 <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
                   <div>
-                    <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">安全 (分)</div>
+                    <div style="font-size:11px;color:var(--muted);margin-bottom:4px;" id="t-timer-safe-lbl">安全 (分)</div>
                     <input type="number" min="0" class="input-field" id="t-timer-safe" value="10" />
                   </div>
                   <div>
@@ -1278,8 +1345,13 @@
         <div class="card-title"><span id="export-modal-title">表單圖片</span></div>
         <button class="icon-btn" id="close-export-modal">✕</button>
       </div>
-      <canvas id="export-canvas" class="canvas-preview"></canvas>
-      <button class="btn-primary" id="download-img-btn">下載圖片</button>
+      <canvas id="export-canvas" style="display:none;"></canvas>
+      <img id="export-preview-img" class="canvas-preview" alt="表單圖片" />
+      <div style="font-size:11px;color:var(--muted);text-align:center;">手機 / 平板亦可直接「長按上方圖片」儲存到相簿</div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn-ghost" id="share-img-btn" style="flex:1;">存相簿 / 分享</button>
+        <button class="btn-primary" id="download-img-btn" style="flex:1;">下載檔案</button>
+      </div>
     </div>
   </div>
 
@@ -1302,6 +1374,26 @@
     </div>
   </div>
 
+  <!-- Modal: Stopwatch Target Minutes Quick Edit -->
+  <div class="modal-backdrop" id="sw-target-modal">
+    <div class="modal-box" style="max-width:340px;">
+      <div class="card-head" style="margin-bottom:0;">
+        <div class="card-title"><span id="sw-target-title">調整計時目標 (分)</span></div>
+        <button class="icon-btn" id="close-sw-target-modal">✕</button>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button class="preset-chip sw-quick-min" data-min="3">3分</button>
+        <button class="preset-chip sw-quick-min" data-min="5">5分</button>
+        <button class="preset-chip sw-quick-min" data-min="10">10分</button>
+        <button class="preset-chip sw-quick-min" data-min="15">15分</button>
+        <button class="preset-chip sw-quick-min" data-min="20">20分</button>
+        <button class="preset-chip sw-quick-min" data-min="30">30分</button>
+      </div>
+      <input type="number" min="1" id="sw-target-input" class="input-field" style="font-family:var(--font-mono);font-size:22px;text-align:center;font-weight:700;" />
+      <button class="btn-primary" id="save-sw-target-btn">確定套用</button>
+    </div>
+  </div>
+
   <!-- Modal: Timer Calculation Confirm & Manual Override -->
   <div class="modal-backdrop" id="timer-modal">
     <div class="modal-box" style="max-width:440px;">
@@ -1309,22 +1401,34 @@
         <div class="card-title"><span id="tm-title">計時結算</span></div>
         <button class="icon-btn" id="close-timer-modal">✕</button>
       </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-        <div>
-          <div style="font-size:11px;color:var(--muted);margin-bottom:4px;" id="tm-ref-lbl">基準 (起) 時間</div>
-          <input type="time" id="tm-ref-time" class="input-field" style="font-family:var(--font-mono);color-scheme:dark;" />
+      <div id="tm-clock-wrap">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+          <div>
+            <div style="font-size:11px;color:var(--muted);margin-bottom:4px;" id="tm-ref-lbl">基準 (起) 時間</div>
+            <input type="time" id="tm-ref-time" class="input-field" style="font-family:var(--font-mono);color-scheme:dark;" />
+          </div>
+          <div>
+            <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">登記完成時間</div>
+            <input type="time" id="tm-now-time" class="input-field" style="font-family:var(--font-mono);color-scheme:dark;" />
+          </div>
         </div>
-        <div>
-          <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">登記完成時間</div>
-          <input type="time" id="tm-now-time" class="input-field" style="font-family:var(--font-mono);color-scheme:dark;" />
+        <div style="display:flex;gap:6px;align-items:center;justify-content:flex-end;">
+          <span style="font-size:11px;color:var(--muted);margin-right:auto;">完成時間微調：</span>
+          <button class="mono-badge" id="tm-nudge-m10" style="cursor:pointer;">-10分</button>
+          <button class="mono-badge" id="tm-nudge-m5" style="cursor:pointer;">-5分</button>
+          <button class="mono-badge" id="tm-nudge-m1" style="cursor:pointer;">-1分</button>
+          <button class="mono-badge" id="tm-nudge-now" style="cursor:pointer;">現在</button>
         </div>
       </div>
-      <div style="display:flex;gap:6px;align-items:center;justify-content:flex-end;">
-        <span style="font-size:11px;color:var(--muted);margin-right:auto;">完成時間微調：</span>
-        <button class="mono-badge" id="tm-nudge-m10" style="cursor:pointer;">-10分</button>
-        <button class="mono-badge" id="tm-nudge-m5" style="cursor:pointer;">-5分</button>
-        <button class="mono-badge" id="tm-nudge-m1" style="cursor:pointer;">-1分</button>
-        <button class="mono-badge" id="tm-nudge-now" style="cursor:pointer;">現在</button>
+      <div id="tm-sw-wrap" style="display:none;grid-template-columns:1fr 1fr;gap:8px;">
+        <div>
+          <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">目標時間 (分)</div>
+          <input type="number" min="0" id="tm-sw-target" class="input-field" style="font-family:var(--font-mono);font-weight:700;" />
+        </div>
+        <div>
+          <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">計算分鐘數 (分)</div>
+          <input type="number" min="0" id="tm-sw-elapsed" class="input-field" style="font-family:var(--font-mono);font-weight:700;" />
+        </div>
       </div>
       <div class="calc-formula-box" id="tm-formula-box">---</div>
       <div style="display:grid;grid-template-columns:96px 0.9fr 1.2fr;gap:8px;align-items:end;">
@@ -1534,6 +1638,7 @@
       editingTaskId: null,
       editingStudentId: null,
       editingTimeTarget: null,
+      editingSwTarget: null,
       pendingTimer: null,
       timerResultType: 'penalty',
       editingLogId: null,
@@ -1558,6 +1663,22 @@
     const getPresetBtns = () => listByKind('preset_btn').sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
     const getTimePresets = () => listByKind('time_preset').sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
     const getPacks = () => listByKind('pack');
+    const getTimerRuns = (sid = state.currentStudentId, date = state.date) => listByKind('timer_run')
+      .filter(r => r.studentId === sid && r.date === date);
+
+    const getTaskTimerRun = (taskId, sid = state.currentStudentId, date = state.date) =>
+      recordMap[`trun_${date}_${sid}_${taskId}`]?.deleted ? null
+        : (recordMap[`trun_${date}_${sid}_${taskId}`]?.data || null);
+
+    const fmtMMSS = (ms) => {
+      const totalSec = Math.max(0, Math.floor((ms || 0) / 1000));
+      return `${String(Math.floor(totalSec / 60)).padStart(2, '0')}:${String(totalSec % 60).padStart(2, '0')}`;
+    };
+
+    const calcStopwatchElapsedMs = (tr, now = Date.now()) => {
+      if (!tr) return 0;
+      return (tr.accumulatedMs || 0) + (tr.status === 'running' && tr.startedAt ? Math.max(0, now - tr.startedAt) : 0);
+    };
 
     const getRangeLogs = (sid, start, end) => listByKind('log')
       .filter(l => (!sid || l.studentId === sid) && l.date >= start && l.date <= end)
@@ -1853,17 +1974,106 @@
     $('tm-type-pen').onclick = () => { state.timerResultType = 'penalty'; updateTimerTypeUI(); };
     $('tm-type-rew').onclick = () => { state.timerResultType = 'reward'; updateTimerTypeUI(); };
 
+    function startOrResumeTimer({ runId, taskId = null, title, note = '', isRandom = false, targetMin, timerCond, timerRate, timerReward }) {
+      const id = runId || (taskId ? `trun_${state.date}_${state.currentStudentId}_${taskId}` : `trun_${state.date}_${state.currentStudentId}_rand_${uid()}`);
+      const existing = recordMap[id] && !recordMap[id].deleted ? recordMap[id].data : null;
+      const now = Date.now();
+      const data = existing
+        ? { ...existing, status: 'running', startedAt: now }
+        : {
+            id, date: state.date, studentId: state.currentStudentId, taskId, isRandom,
+            title, note, status: 'running', startedAt: now, accumulatedMs: 0,
+            targetMin: Number(targetMin) || 10,
+            timerCond: timerCond || 'overtime',
+            timerRate: Number(timerRate) || 0,
+            timerReward: Number(timerReward) || 0
+          };
+      upsertRecord(id, 'timer_run', data);
+      renderHome();
+      showToast(`▶ 開始計時 · ${title}`);
+    }
+
+    function pauseTimerRun(runId) {
+      const rec = recordMap[runId];
+      if (!rec || rec.deleted || rec.data.status !== 'running') return;
+      const now = Date.now();
+      const acc = calcStopwatchElapsedMs(rec.data, now);
+      upsertRecord(runId, 'timer_run', { ...rec.data, status: 'paused', startedAt: null, accumulatedMs: acc });
+      renderHome();
+    }
+
+    function openSwTargetModal({ runId, taskId = null, title, currentMin, timerCond, timerRate, timerReward, isRandom = false }) {
+      state.editingSwTarget = { runId, taskId, title, timerCond, timerRate, timerReward, isRandom };
+      $('sw-target-title').textContent = `目標分鐘 · ${title}`;
+      $('sw-target-input').value = currentMin ?? 10;
+      $('sw-target-modal').classList.add('open');
+    }
+
+    document.querySelectorAll('.sw-quick-min').forEach(b => {
+      b.onclick = () => { $('sw-target-input').value = b.dataset.min; };
+    });
+    $('close-sw-target-modal').onclick = () => $('sw-target-modal').classList.remove('open');
+    $('save-sw-target-btn').onclick = () => {
+      const ctx = state.editingSwTarget;
+      const min = Math.max(1, parseInt($('sw-target-input').value, 10) || 1);
+      if (!ctx) return;
+      const id = ctx.runId || `trun_${state.date}_${state.currentStudentId}_${ctx.taskId}`;
+      const existing = recordMap[id] && !recordMap[id].deleted ? recordMap[id].data : null;
+      const nextData = existing
+        ? { ...existing, targetMin: min }
+        : {
+            id, date: state.date, studentId: state.currentStudentId, taskId: ctx.taskId, isRandom: ctx.isRandom,
+            title: ctx.title, note: '', status: 'idle', startedAt: null, accumulatedMs: 0,
+            targetMin: min, timerCond: ctx.timerCond || 'overtime',
+            timerRate: Number(ctx.timerRate) || 0, timerReward: Number(ctx.timerReward) || 0
+          };
+      upsertRecord(id, 'timer_run', nextData);
+      $('sw-target-modal').classList.remove('open');
+      renderHome();
+      showToast(`已調整目標為 ${min} 分`);
+    };
+
+    function finishTimerRun(tr) {
+      const elapsedMs = calcStopwatchElapsedMs(tr, Date.now());
+      openTimerConfirmModal({
+        title: tr.title,
+        taskId: tr.taskId || null,
+        runId: tr.id,
+        timerRef: 'stopwatch',
+        timerCond: tr.timerCond || 'overtime',
+        timerSafe: tr.targetMin ?? 10,
+        timerRate: tr.timerRate ?? 1,
+        timerReward: tr.timerReward ?? 0,
+        elapsedMs,
+        extraNote: tr.note || ''
+      });
+    }
+
     function openTimerConfirmModal(cfg) {
+      const isSw = cfg.timerRef === 'stopwatch';
       const punch = getEffectivePunch();
-      const refTs = cfg.timerRef === 'end' ? punch.endTime : punch.startTime;
+      const refTs = isSw ? null : (cfg.timerRef === 'end' ? punch.endTime : punch.startTime);
       const nowTs = Date.now();
       state.pendingTimer = { ...cfg, refTs, nowTs };
 
       $('tm-title').textContent = `計時結算 · ${cfg.title}`;
-      $('tm-ref-lbl').textContent = cfg.timerRef === 'end' ? '基準 (訖) 時間' : '基準 (起) 時間';
-      $('tm-ref-time').value = refTs ? fmtHM(refTs) : '';
-      $('tm-now-time').value = fmtHM(nowTs);
+      $('tm-clock-wrap').style.display = isSw ? 'none' : 'block';
+      $('tm-sw-wrap').style.display = isSw ? 'grid' : 'none';
       $('tm-zero-btn').style.display = cfg.taskId ? 'inline-flex' : 'none';
+
+      if (isSw) {
+        const targetMin = Number(cfg.timerSafe) || 0;
+        const ms = cfg.elapsedMs || 0;
+        const targetMs = targetMin * 60000;
+        let calcMin = Math.floor(ms / 60000);
+        if (ms > targetMs) calcMin = targetMin + Math.max(1, Math.ceil((ms - targetMs) / 60000));
+        $('tm-sw-target').value = targetMin;
+        $('tm-sw-elapsed').value = calcMin;
+      } else {
+        $('tm-ref-lbl').textContent = cfg.timerRef === 'end' ? '基準 (訖) 時間' : '基準 (起) 時間';
+        $('tm-ref-time').value = refTs ? fmtHM(refTs) : '';
+        $('tm-now-time').value = fmtHM(nowTs);
+      }
 
       recalcTimerModal();
       $('timer-modal').classList.add('open');
@@ -1872,56 +2082,60 @@
     function recalcTimerModal() {
       const pt = state.pendingTimer;
       if (!pt) return;
-      const refHM = $('tm-ref-time').value;
-      const nowHM = $('tm-now-time').value;
       const box = $('tm-formula-box');
-
-      if (!refHM) {
-        box.className = 'calc-formula-box warn';
-        box.textContent = `尚未設定「${pt.timerRef === 'end' ? '收拾(訖)' : '到課(起)'}」— 請補填基準時間或手動輸入豆數`;
-        state.timerResultType = pt.timerCond === 'early' ? 'reward' : 'penalty';
-        updateTimerTypeUI();
-        $('tm-amount').value = 0;
-        $('tm-note').value = '';
-        return;
-      }
-
-      const refTs = hmToTs(state.date, refHM);
-      const nowTs = hmToTs(state.date, nowHM) || Date.now();
-      const elapsedMin = Math.max(0, Math.floor(nowTs / 60000) - Math.floor(refTs / 60000));
-      const safe = Number(pt.timerSafe) || 0;
+      const cond = pt.timerCond || 'overtime';
       const rate = Number(pt.timerRate) || 0;
       const flatRew = Number(pt.timerReward) || 0;
-      const cond = pt.timerCond || 'overtime';
 
-      let resType = 'penalty';
-      let amt = 0;
-      let formulaTxt = '';
-      let noteTxt = '';
+      let safe = Number(pt.timerSafe) || 0;
+      let elapsedMin = 0;
+      let prefixInfo = '';
 
+      if (pt.timerRef === 'stopwatch') {
+        safe = Math.max(0, Number($('tm-sw-target').value) || 0);
+        elapsedMin = Math.max(0, Number($('tm-sw-elapsed').value) || 0);
+        prefixInfo = `實計 ${fmtMMSS(pt.elapsedMs)} · `;
+      } else {
+        const refHM = $('tm-ref-time').value;
+        const nowHM = $('tm-now-time').value;
+        if (!refHM) {
+          box.className = 'calc-formula-box warn';
+          box.textContent = `尚未設定「${pt.timerRef === 'end' ? '收拾(訖)' : '到課(起)'}」— 請補填基準時間或手動輸入豆數`;
+          state.timerResultType = cond === 'early' ? 'reward' : 'penalty';
+          updateTimerTypeUI();
+          $('tm-amount').value = 0;
+          $('tm-note').value = '';
+          return;
+        }
+        const refTs = hmToTs(state.date, refHM);
+        const nowTs = hmToTs(state.date, nowHM) || Date.now();
+        elapsedMin = Math.max(0, Math.floor(nowTs / 60000) - Math.floor(refTs / 60000));
+      }
+
+      let resType = 'penalty', amt = 0, formulaTxt = '', noteTxt = '';
       if (cond === 'early') {
         resType = 'reward';
         if (elapsedMin <= safe) {
           const saved = Math.max(0, safe - elapsedMin);
           amt = Math.round((flatRew + saved * rate) * 100) / 100;
-          formulaTxt = `經過 ${elapsedMin}分 ≤ 安全 ${safe}分 (提早 ${saved}分 × ${fmtNum(rate)} + 達標 ${fmtNum(flatRew)})`;
+          formulaTxt = `${prefixInfo}經過 ${elapsedMin}分 ≤ 目標 ${safe}分 (提早 ${saved}分 × ${fmtNum(rate)} + 達標 ${fmtNum(flatRew)})`;
           noteTxt = saved > 0 ? `提早${saved}分` : `達標(${elapsedMin}分)`;
         } else {
           amt = 0;
-          formulaTxt = `經過 ${elapsedMin}分 > 安全 ${safe}分 (未達提早獎條件)`;
+          formulaTxt = `${prefixInfo}經過 ${elapsedMin}分 > 目標 ${safe}分 (未達提早獎條件)`;
           noteTxt = `逾時${elapsedMin - safe}分`;
         }
       } else if (cond === 'both') {
         if (elapsedMin <= safe) {
           resType = 'reward';
           amt = flatRew;
-          formulaTxt = `經過 ${elapsedMin}分 ≤ 安全 ${safe}分 → 安全內達標賞 ${fmtNum(flatRew)}豆`;
-          noteTxt = `安全達標(${elapsedMin}分)`;
+          formulaTxt = `${prefixInfo}經過 ${elapsedMin}分 ≤ 目標 ${safe}分 → 安全內達標賞 ${fmtNum(flatRew)}豆`;
+          noteTxt = `達標(${elapsedMin}分)`;
         } else {
           resType = 'penalty';
           const overtime = elapsedMin - safe;
           amt = Math.round(overtime * rate * 100) / 100;
-          formulaTxt = `經過 ${elapsedMin}分 − 安全 ${safe}分 = 逾時 ${overtime}分 × ${fmtNum(rate)}豆/分`;
+          formulaTxt = `${prefixInfo}經過 ${elapsedMin}分 − 目標 ${safe}分 = 逾時 ${overtime}分 × ${fmtNum(rate)}豆/分`;
           noteTxt = `逾時${overtime}分`;
         }
       } else {
@@ -1929,21 +2143,22 @@
           resType = 'penalty';
           const overtime = elapsedMin - safe;
           amt = Math.round(overtime * rate * 100) / 100;
-          formulaTxt = `經過 ${elapsedMin}分 − 安全 ${safe}分 = 逾時 ${overtime}分 × ${fmtNum(rate)}豆/分`;
+          formulaTxt = `${prefixInfo}經過 ${elapsedMin}分 − 目標 ${safe}分 = 逾時 ${overtime}分 × ${fmtNum(rate)}豆/分`;
           noteTxt = `逾時${overtime}分`;
         } else if (flatRew > 0) {
           resType = 'reward';
           amt = flatRew;
-          formulaTxt = `經過 ${elapsedMin}分 ≤ 安全 ${safe}分 → 安全內達標賞 ${fmtNum(flatRew)}豆`;
-          noteTxt = `安全達標(${elapsedMin}分)`;
+          formulaTxt = `${prefixInfo}經過 ${elapsedMin}分 ≤ 目標 ${safe}分 → 安全內達標賞 ${fmtNum(flatRew)}豆`;
+          noteTxt = `達標(${elapsedMin}分)`;
         } else {
           resType = 'penalty';
           amt = 0;
-          formulaTxt = `經過 ${elapsedMin}分 ≤ 安全 ${safe}分 (安全時間內 0豆)`;
+          formulaTxt = `${prefixInfo}經過 ${elapsedMin}分 ≤ 目標 ${safe}分 (安全時間內 0豆)`;
           noteTxt = `安全內(${elapsedMin}分)`;
         }
       }
 
+      if (pt.extraNote) noteTxt = `${pt.extraNote} · ${noteTxt}`;
       state.timerResultType = resType;
       updateTimerTypeUI();
       box.className = 'calc-formula-box';
@@ -1951,6 +2166,83 @@
       $('tm-amount').value = amt;
       $('tm-note').value = noteTxt;
     }
+
+    function nudgeTimerNow(deltaMin) {
+      const curHM = $('tm-now-time').value || fmtHM(Date.now());
+      const ts = (hmToTs(state.date, curHM) || Date.now()) + deltaMin * 60000;
+      $('tm-now-time').value = fmtHM(ts);
+      recalcTimerModal();
+    }
+    $('tm-nudge-m10').onclick = () => nudgeTimerNow(-10);
+    $('tm-nudge-m5').onclick = () => nudgeTimerNow(-5);
+    $('tm-nudge-m1').onclick = () => nudgeTimerNow(-1);
+    $('tm-nudge-now').onclick = () => { $('tm-now-time').value = fmtHM(Date.now()); recalcTimerModal(); };
+
+    $('tm-ref-time').oninput = recalcTimerModal;
+    $('tm-now-time').oninput = recalcTimerModal;
+    $('tm-sw-target').oninput = recalcTimerModal;
+    $('tm-sw-elapsed').oninput = recalcTimerModal;
+    $('close-timer-modal').onclick = () => $('timer-modal').classList.remove('open');
+
+    function syncEditedPunchFromTimer() {
+      const pt = state.pendingTimer;
+      if (!pt || pt.timerRef === 'stopwatch') return;
+      const refHM = $('tm-ref-time').value;
+      if (!refHM) return;
+      const newRefTs = hmToTs(state.date, refHM);
+      const punch = getEffectivePunch();
+      const field = pt.timerRef === 'end' ? 'endTime' : 'startTime';
+      if (punch[field] !== newRefTs) savePunchField(field, newRefTs);
+    }
+
+    $('tm-zero-btn').onclick = () => {
+      const pt = state.pendingTimer;
+      if (!pt || !pt.taskId) return;
+      syncEditedPunchFromTimer();
+      const nowTs = pt.timerRef === 'stopwatch' ? Date.now() : (hmToTs(state.date, $('tm-now-time').value) || Date.now());
+      const statuses = { ...getDayStatuses() };
+      statuses[pt.taskId] = { state: 'done', timestamp: nowTs };
+      const batch = [{
+        id: `status_${state.date}_${state.currentStudentId}`, kind: 'status',
+        data: { studentId: state.currentStudentId, date: state.date, statuses }
+      }];
+      if (pt.runId) batch.push({ id: pt.runId, kind: 'timer_run', deleted: true });
+      batchUpsert(batch);
+      $('timer-modal').classList.remove('open');
+      renderHome();
+      showToast(`✓ ${pt.title} · 0豆`);
+    };
+
+    $('tm-confirm-btn').onclick = () => {
+      const pt = state.pendingTimer;
+      if (!pt) return;
+      syncEditedPunchFromTimer();
+
+      const amt = Math.round((parseFloat($('tm-amount').value) || 0) * 100) / 100;
+      const note = $('tm-note').value.trim();
+      const nowTs = pt.timerRef === 'stopwatch' ? Date.now() : (hmToTs(state.date, $('tm-now-time').value) || Date.now());
+
+      if (pt.runId) upsertRecord(pt.runId, 'timer_run', null, true);
+
+      if (amt > 0) {
+        addLog({
+          type: state.timerResultType, amount: amt, reason: pt.title, note,
+          taskId: pt.taskId || null, statusType: pt.taskId ? 'done' : null, customTimestamp: nowTs
+        });
+      } else if (pt.taskId) {
+        const statuses = { ...getDayStatuses() };
+        statuses[pt.taskId] = { state: 'done', timestamp: nowTs };
+        upsertRecord(`status_${state.date}_${state.currentStudentId}`, 'status', {
+          studentId: state.currentStudentId, date: state.date, statuses
+        });
+        renderHome();
+        showToast(`✓ ${pt.title} · 0豆`);
+      } else {
+        renderHome();
+        showToast(`${pt.title} · 0豆`);
+      }
+      $('timer-modal').classList.remove('open');
+    };
 
     function nudgeTimerNow(deltaMin) {
       const curHM = $('tm-now-time').value || fmtHM(Date.now());
@@ -2197,18 +2489,26 @@
 
     function toggleTaskCheck(task) {
       if (task.mode === 'timer') {
-        openTimerConfirmModal({
-          title: task.title, taskId: task.id,
-          timerRef: task.timerRef || 'start',
-          timerCond: task.timerCond || 'overtime',
-          timerSafe: task.timerSafe ?? 10,
-          timerRate: task.timerRate ?? 1,
-          timerReward: task.timerReward ?? 0
-        });
-        return;
+        if (task.timerRef === 'stopwatch') {
+          const tr = getTaskTimerRun(task.id);
+          if (tr && (tr.status === 'running' || tr.status === 'paused')) {
+            finishTimerRun(tr);
+            return;
+          }
+        } else {
+          openTimerConfirmModal({
+            title: task.title, taskId: task.id,
+            timerRef: task.timerRef || 'start',
+            timerCond: task.timerCond || 'overtime',
+            timerSafe: task.timerSafe ?? 10,
+            timerRate: task.timerRate ?? 1,
+            timerReward: task.timerReward ?? 0
+          });
+          return;
+        }
       }
 
-      if (Number(task.rewardDone) > 0) {
+      if (!task.useSlider && Number(task.rewardDone) > 0) {
         addLog({
           type: 'reward',
           amount: task.rewardDone,
@@ -2270,6 +2570,39 @@
     function openWheel() { state.wheelOpen = true; renderWheel(); $('floating-wheel').classList.add('open'); }
     function closeWheel() { state.wheelOpen = false; $('floating-wheel').classList.remove('open'); }
     $('close-wheel-btn').onclick = closeWheel;
+    $('pad-timer-toggle').onclick = (e) => {
+      hopEl(e.currentTarget);
+      if (state.wheelOpen) closeWheel();
+      const open = !$('pad-timer-panel').classList.contains('open');
+      $('pad-timer-panel').classList.toggle('open', open);
+      $('pad-timer-toggle').classList.toggle('active', open);
+    };
+    $('close-pad-timer-btn').onclick = () => {
+      $('pad-timer-panel').classList.remove('open');
+      $('pad-timer-toggle').classList.remove('active');
+    };
+    document.querySelectorAll('.pt-quick-min').forEach(b => {
+      b.onclick = () => { hopEl(b); $('pt-safe').value = b.dataset.min; };
+    });
+    $('pt-start-btn').onclick = (e) => {
+      if (!state.currentStudentId) return;
+      hopEl(e.currentTarget);
+      const title = state.padTarget?.title || $('pad-custom-item').value.trim() || '隨機計時';
+      const note = $('pad-note').value.trim();
+      startOrResumeTimer({
+        title, note, isRandom: true,
+        targetMin: Math.max(1, Number($('pt-safe').value) || 10),
+        timerCond: $('pt-cond').value || 'overtime',
+        timerRate: Number($('pt-rate').value) || 0,
+        timerReward: Number($('pt-rew').value) || 0
+      });
+      $('pad-custom-item').value = '';
+      $('pad-note').value = '';
+      state.padTarget = null;
+      $('pad-timer-panel').classList.remove('open');
+      $('pad-timer-toggle').classList.remove('active');
+      renderNumpad();
+    };
 
     $('pad-save-preset-btn').onclick = (e) => {
       hopEl(e.currentTarget);
@@ -2483,6 +2816,70 @@
       $('punch-start-time').textContent = punch.startTime ? fmtHM(punch.startTime) : '--:--';
       $('punch-end-time').textContent = punch.endTime ? fmtHM(punch.endTime) : '--:--';
 
+      const randomRuns = getTimerRuns().filter(r => r.isRandom);
+      const atCard = $('active-timers-card');
+      const atList = $('active-timers-list');
+      atList.innerHTML = '';
+      if (randomRuns.length > 0) {
+        atCard.style.display = 'block';
+        $('active-timers-count').textContent = randomRuns.length;
+        randomRuns.forEach(tr => {
+          const row = document.createElement('div');
+          row.className = 'task-row';
+          const top = document.createElement('div');
+          top.className = 'task-top';
+
+          const info = document.createElement('div');
+          info.className = 'task-title-box';
+          info.innerHTML = `
+            <div class="task-name"><span>${esc(tr.title)}</span></div>
+            <div class="task-sub-meta">${tr.note ? `${esc(tr.note)} · ` : ''}每分${fmtNum(tr.timerRate)}豆</div>
+          `;
+
+          const acts = document.createElement('div');
+          acts.className = 'task-actions';
+
+          const clk = document.createElement('span');
+          clk.className = 'timer-live-clock';
+          clk.dataset.liveTimer = tr.id;
+          clk.textContent = fmtMMSS(calcStopwatchElapsedMs(tr));
+
+          const tgtBtn = document.createElement('button');
+          tgtBtn.className = 'tbtn time-edit-pill';
+          tgtBtn.textContent = `${tr.targetMin}分✎`;
+          tgtBtn.onclick = () => openSwTargetModal({
+            runId: tr.id, title: tr.title, currentMin: tr.targetMin,
+            timerCond: tr.timerCond, timerRate: tr.timerRate, timerReward: tr.timerReward, isRandom: true
+          });
+
+          if (tr.status === 'running') {
+            const bp = document.createElement('button');
+            bp.className = 'tbtn pause-t'; bp.textContent = '暫停';
+            bp.onclick = () => pauseTimerRun(tr.id);
+            acts.append(clk, tgtBtn, bp);
+          } else {
+            const bs = document.createElement('button');
+            bs.className = 'tbtn start-t'; bs.textContent = '繼續';
+            bs.onclick = () => startOrResumeTimer({ runId: tr.id, title: tr.title });
+            acts.append(clk, tgtBtn, bs);
+          }
+
+          const be = document.createElement('button');
+          be.className = 'tbtn stop-t'; be.textContent = '結束';
+          be.onclick = () => finishTimerRun(tr);
+
+          const bx = document.createElement('button');
+          bx.className = 'tbtn cancel-pill'; bx.textContent = '✕';
+          bx.onclick = () => { upsertRecord(tr.id, 'timer_run', null, true); renderHome(); };
+
+          acts.append(be, bx);
+          top.append(info, acts);
+          row.appendChild(top);
+          atList.appendChild(row);
+        });
+      } else {
+        atCard.style.display = 'none';
+      }
       const logs = getDayLogs();
       const statuses = getDayStatuses();
       const allTasks = getTasks();
@@ -2522,16 +2919,34 @@
           titleBox.className = 'task-title-box';
           const nameEl = document.createElement('div');
           nameEl.className = 'task-name';
-          const rewTag = (Number(t.rewardDone) > 0 && t.mode !== 'timer')
+          const rewTag = (!t.useSlider && Number(t.rewardDone) > 0 && t.mode !== 'timer')
             ? `<span class="task-rew-tag">+${fmtNum(t.rewardDone)}賞</span>` : '';
           nameEl.innerHTML = `<span>${esc(t.title)}</span>${rewTag}`;
           titleBox.appendChild(nameEl);
+
+          const swRun = (t.mode === 'timer' && t.timerRef === 'stopwatch') ? getTaskTimerRun(t.id) : null;
+          const swTargetMin = swRun ? swRun.targetMin : (t.timerSafe ?? 10);
 
           if (t.mode === 'timer') {
             const subEl = document.createElement('div');
             subEl.className = 'task-sub-meta';
             const condLbl = t.timerCond === 'early' ? '提早賞' : t.timerCond === 'both' ? '內賞外罰' : '逾時罰';
-            subEl.textContent = `${t.timerRef === 'end' ? '訖' : '起'} · ${condLbl}(${t.timerSafe}分)`;
+            if (t.timerRef === 'stopwatch') {
+              subEl.innerHTML = `<span>純計時 · ${condLbl}</span>`;
+              const tgtBtn = document.createElement('button');
+              tgtBtn.className = 'tbtn time-edit-pill';
+              tgtBtn.textContent = `目標${swTargetMin}分✎`;
+              tgtBtn.onclick = (e) => {
+                e.stopPropagation();
+                openSwTargetModal({
+                  runId: swRun?.id || null, taskId: t.id, title: t.title, currentMin: swTargetMin,
+                  timerCond: t.timerCond, timerRate: t.timerRate, timerReward: t.timerReward
+                });
+              };
+              subEl.appendChild(tgtBtn);
+            } else {
+              subEl.textContent = `${t.timerRef === 'end' ? '訖' : '起'} · ${condLbl}(${t.timerSafe}分)`;
+            }
             titleBox.appendChild(subEl);
           }
 
@@ -2542,21 +2957,58 @@
           acts.className = 'task-actions';
 
           if (t.mode === 'timer') {
-            const bt = document.createElement('button');
-            bt.className = 'tbtn timer-pill';
-            bt.textContent = '計時';
-            bt.onclick = () => {
-              hopEl(bt);
-              openTimerConfirmModal({
-                title: t.title, taskId: t.id,
-                timerRef: t.timerRef || 'start',
-                timerCond: t.timerCond || 'overtime',
-                timerSafe: t.timerSafe ?? 10,
-                timerRate: t.timerRate ?? 1,
-                timerReward: t.timerReward ?? 0
-              });
-            };
-            acts.appendChild(bt);
+            if (t.timerRef === 'stopwatch') {
+              if (!swRun || swRun.status === 'idle') {
+                const bs = document.createElement('button');
+                bs.className = 'tbtn start-t'; bs.textContent = '開始';
+                bs.onclick = () => {
+                  hopEl(bs);
+                  startOrResumeTimer({
+                    runId: swRun?.id || null, taskId: t.id, title: t.title,
+                    targetMin: swTargetMin, timerCond: t.timerCond, timerRate: t.timerRate, timerReward: t.timerReward
+                  });
+                };
+                acts.appendChild(bs);
+              } else {
+                const clk = document.createElement('span');
+                clk.className = 'timer-live-clock';
+                clk.dataset.liveTimer = swRun.id;
+                clk.textContent = fmtMMSS(calcStopwatchElapsedMs(swRun));
+                acts.appendChild(clk);
+
+                if (swRun.status === 'running') {
+                  const bp = document.createElement('button');
+                  bp.className = 'tbtn pause-t'; bp.textContent = '暫停';
+                  bp.onclick = () => pauseTimerRun(swRun.id);
+                  acts.appendChild(bp);
+                } else {
+                  const br = document.createElement('button');
+                  br.className = 'tbtn start-t'; br.textContent = '繼續';
+                  br.onclick = () => startOrResumeTimer({ runId: swRun.id, taskId: t.id, title: t.title });
+                  acts.appendChild(br);
+                }
+                const be = document.createElement('button');
+                be.className = 'tbtn stop-t'; be.textContent = '結束';
+                be.onclick = () => finishTimerRun(swRun);
+                acts.appendChild(be);
+              }
+            } else {
+              const bt = document.createElement('button');
+              bt.className = 'tbtn timer-pill';
+              bt.textContent = '計時';
+              bt.onclick = () => {
+                hopEl(bt);
+                openTimerConfirmModal({
+                  title: t.title, taskId: t.id,
+                  timerRef: t.timerRef || 'start',
+                  timerCond: t.timerCond || 'overtime',
+                  timerSafe: t.timerSafe ?? 10,
+                  timerRate: t.timerRate ?? 1,
+                  timerReward: t.timerReward ?? 0
+                });
+              };
+              acts.appendChild(bt);
+            }
           } else if (t.mode === 'free') {
             const isSel = state.padTarget?.id === t.id;
             const bPen = document.createElement('button');
@@ -2590,7 +3042,7 @@
               }
             };
             acts.append(bPen, bRew);
-          } else {
+          } else if (!t.useSlider) {
             if (Number(t.penaltyPartial) > 0) {
               const bp = document.createElement('button');
               bp.className = 'tbtn partial';
@@ -2598,7 +3050,7 @@
               bp.onclick = () => { hopEl(bp); addLog({ type: 'penalty', amount: t.penaltyPartial, reason: `${t.title}(未完)`, taskId: t.id, statusType: 'partial' }); };
               acts.appendChild(bp);
             }
-            if (Number(t.penaltyMissed) > 0 && !t.useSlider) {
+            if (Number(t.penaltyMissed) > 0) {
               const bm = document.createElement('button');
               bm.className = 'tbtn missed';
               bm.textContent = `沒做-${fmtNum(t.penaltyMissed)}`;
@@ -2617,8 +3069,8 @@
           top.append(left, acts);
           row.appendChild(top);
 
-          if (t.mode === 'preset' && t.useSlider && Number(t.penaltyMissed) > 0) {
-            const unitVal = Number(t.penaltyMissed);
+          if (t.mode === 'preset' && t.useSlider) {
+            const unitVal = Number(t.sliderUnit ?? t.penaltyMissed) || 1;
             const maxUnits = Number(t.sliderMax) || 5;
             const curUnits = state.sliderValues[t.id] ?? 1;
             const isRewSlider = t.sliderType === 'reward';
@@ -2735,7 +3187,19 @@
     }
 
     $('toggle-all-tasks').onclick = () => { state.showAllTasksToday = !state.showAllTasksToday; renderHome(); };
-
+    function updateLiveTimerDisplays() {
+      const now = Date.now();
+      document.querySelectorAll('[data-live-timer]').forEach(el => {
+        const rec = recordMap[el.dataset.liveTimer];
+        if (!rec || rec.deleted) return;
+        const tr = rec.data;
+        const ms = calcStopwatchElapsedMs(tr, now);
+        el.textContent = fmtMMSS(ms);
+        const isOver = ms > (Number(tr.targetMin) || 0) * 60000;
+        el.className = 'timer-live-clock ' + (tr.status === 'paused' ? 'paused' : isOver ? 'overtime' : 'running');
+      });
+    }
+    setInterval(updateLiveTimerDisplays, 1000);
     // ==================== MANAGE TASKS, BULK CLEAR & PRESET BUTTONS ====================
     let taskFormMode = 'preset';
     function setTaskFormMode(mode) {
@@ -2749,6 +3213,18 @@
     $('t-mode-preset').onclick = () => setTaskFormMode('preset');
     $('t-mode-free').onclick = () => setTaskFormMode('free');
     $('t-mode-timer').onclick = () => setTaskFormMode('timer');
+    function syncSliderFormFreeze() {
+      const isSlider = $('t-use-slider').checked;
+      $('t-preset-upper').classList.toggle('frozen-fields', isSlider);
+      $('t-partial').disabled = isSlider;
+      $('t-missed').disabled = isSlider;
+      $('t-reward-done').disabled = isSlider;
+      $('t-slider-opts').style.display = isSlider ? 'flex' : 'none';
+    }
+    $('t-use-slider').onchange = syncSliderFormFreeze;
+    $('t-timer-ref').onchange = () => {
+      $('t-timer-safe-lbl').textContent = $('t-timer-ref').value === 'stopwatch' ? '預設目標 (分)' : '安全 (分)';
+    };
 
     $('t-weekdays').addEventListener('click', (e) => {
       const btn = e.target.closest('.wday-btn');
@@ -2842,6 +3318,9 @@
       $('t-timer-safe').value = '10';
       $('t-timer-rate').value = '1';
       $('t-timer-reward').value = '0';
+      $('t-slider-unit').value = '1';
+      syncSliderFormFreeze();
+      $('t-timer-safe-lbl').textContent = '安全 (分)';
       setTaskFormMode('preset');
       document.querySelectorAll('#t-weekdays .wday-btn').forEach(b => {
         b.classList.toggle('active', ['1','2','3','4','5'].includes(b.dataset.day));
@@ -2863,6 +3342,23 @@
         penaltyMissed: Number($('t-missed').value) || 0,
         rewardDone: Number($('t-reward-done').value) || 0,
         useSlider: $('t-use-slider').checked,
+        sliderMax: Math.max(1, Number($('t-slider-max').value) || 5),
+        sliderType: $('t-slider-type').value,
+        timerRef: $('t-timer-ref').value,
+        timerCond: $('t-timer-cond').value,
+        timerSafe: Number($('t-timer-safe').value) || 0,
+        timerRate: Number($('t-timer-rate').value) || 0,
+        timerReward: Number($('t-timer-reward').value) || 0,
+        days, order
+      });
+      const useSlider = $('t-use-slider').checked;
+      upsertRecord(id, 'task', {
+        id, studentId: state.currentStudentId, title, mode: taskFormMode,
+        penaltyPartial: useSlider ? 0 : (Number($('t-partial').value) || 0),
+        penaltyMissed: useSlider ? 0 : (Number($('t-missed').value) || 0),
+        rewardDone: useSlider ? 0 : (Number($('t-reward-done').value) || 0),
+        useSlider,
+        sliderUnit: Math.max(0.5, Number($('t-slider-unit').value) || 1),
         sliderMax: Math.max(1, Number($('t-slider-max').value) || 5),
         sliderType: $('t-slider-type').value,
         timerRef: $('t-timer-ref').value,
@@ -2949,6 +3445,7 @@
           $('t-missed').value = t.penaltyMissed ?? 1;
           $('t-reward-done').value = t.rewardDone ?? 0;
           $('t-use-slider').checked = !!t.useSlider;
+          $('t-slider-unit').value = t.sliderUnit ?? t.penaltyMissed ?? 1;
           $('t-slider-max').value = t.sliderMax ?? 5;
           $('t-slider-type').value = t.sliderType || 'penalty';
           $('t-timer-ref').value = t.timerRef || 'start';
@@ -2956,6 +3453,8 @@
           $('t-timer-safe').value = t.timerSafe ?? 10;
           $('t-timer-rate').value = t.timerRate ?? 1;
           $('t-timer-reward').value = t.timerReward ?? 0;
+          syncSliderFormFreeze();
+          $('t-timer-safe-lbl').textContent = (t.timerRef === 'stopwatch') ? '預設目標 (分)' : '安全 (分)';
           setTaskFormMode(t.mode || 'preset');
           document.querySelectorAll('#t-weekdays .wday-btn').forEach(b => {
             b.classList.toggle('active', (t.days || []).includes(Number(b.dataset.day)));
@@ -3840,6 +4339,7 @@
       ctx.fillStyle = '#585862'; ctx.font = '700 15px "Noto Sans TC", sans-serif';
       ctx.fillText('豆豆', W - 50, H - 48);
       ctx.textAlign = 'left';
+      $('export-preview-img').src = canvas.toDataURL('image/png');
     }
 
     function drawCompactLogs(ctx, logs, curY, W, H) {
@@ -3919,12 +4419,54 @@
       $('export-modal').classList.add('open');
     };
 
+    function canvasToPngBlob() {
+      const dataUrl = $('export-canvas').toDataURL('image/png');
+      const parts = dataUrl.split(',');
+      const bin = atob(parts[1]);
+      const u8 = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+      return new Blob([u8], { type: 'image/png' });
+    }
+
+    async function shareExportImage() {
+      try {
+        const blob = canvasToPngBlob();
+        const file = new File([blob], state.exportDownloadName, { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title: state.exportDownloadName });
+          return true;
+        }
+      } catch (err) {
+        if (err && err.name === 'AbortError') return true;
+      }
+      return false;
+    }
+
     $('close-export-modal').onclick = () => $('export-modal').classList.remove('open');
-    $('download-img-btn').onclick = () => {
+
+    $('share-img-btn').onclick = async () => {
+      const ok = await shareExportImage();
+      if (!ok) showToast('此瀏覽器不支援一鍵分享，請長按上方圖片儲存');
+    };
+
+    $('download-img-btn').onclick = async () => {
+      const isTouch = /iPad|iPhone|iPod|Android/i.test(navigator.userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      if (isTouch && window.navigator.standalone) {
+        const ok = await shareExportImage();
+        if (!ok) showToast('請長按上方圖片儲存至相簿');
+        return;
+      }
+      const blob = canvasToPngBlob();
+      const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
+      link.href = url;
       link.download = state.exportDownloadName;
-      link.href = $('export-canvas').toDataURL('image/png');
+      document.body.appendChild(link);
       link.click();
+      document.body.removeChild(link);
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+      if (isTouch) showToast('已開始下載（亦可長按圖片存相簿）');
     };
 
     function renderAll() {
