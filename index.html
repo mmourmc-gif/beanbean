@@ -25,6 +25,7 @@
       --lavender: #B2A4EA;
       --mint: #97DFD6;
       --accent: #A4C7D4;
+      --accent-deep: #0D4F6B;
       --ink: #121215;
       --font-sans: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
       --font-mono: 'JetBrains Mono', monospace;
@@ -285,7 +286,13 @@
     }
     .hero-total-btn:hover { transform: translateY(-2px); }
     .hero-total-btn:active { transform: translateY(1px) scale(0.95); background: rgba(18, 18, 21, 0.18); }
-    .hero-verb { font-size: 11px; font-weight: 900; letter-spacing: 0.06em; opacity: 0.8; margin-bottom: 1px; }
+    .hero-total-btn.win-mode {
+      background: rgba(255, 255, 255, 0.42);
+      border-color: var(--accent-deep);
+    }
+    .hero-verb { font-size: 11px; font-weight: 900; letter-spacing: 0.06em; opacity: 0.85; margin-bottom: 1px; }
+    .hero-total-btn.win-mode .hero-verb,
+    .hero-total-btn.win-mode .hero-total-num { color: var(--accent-deep); }
     .hero-total-num {
       font-family: var(--font-mono);
       font-size: 30px;
@@ -318,7 +325,7 @@
       padding: 16px;
       position: relative;
     }
-    .card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; gap: 8px; flex-wrap: wrap; }
     .card-title { font-size: 13px; font-weight: 700; letter-spacing: 0.04em; color: var(--muted); display: flex; align-items: center; gap: 8px; }
     .mono-badge {
       font-family: var(--font-mono);
@@ -331,6 +338,7 @@
       transition: transform 0.2s var(--spring);
     }
     .mono-badge:active { transform: translateY(-2px); }
+    .mono-badge.active { background: var(--accent); color: var(--ink); border-color: var(--accent); font-weight: 700; }
 
     /* Numpad & Floating Wheel */
     .numpad-panel { display: flex; flex-direction: column; gap: 10px; position: relative; }
@@ -517,22 +525,16 @@
       font-weight: 900;
       transition: transform 0.25s var(--spring), background 0.15s;
     }
-    .task-check.done { background: var(--lime); border-color: var(--lime); color: var(--ink); }
-    .task-check.partial { background: rgba(245, 235, 145, 0.18); border-color: var(--butter); color: var(--butter); }
-    .task-check.missed { background: rgba(232, 131, 92, 0.18); border-color: var(--coral); color: var(--coral); }
-    .task-check.cancelled { background: var(--surface-2); border-color: #464652; color: var(--muted); }
-
+    .task-check:hover { border-color: var(--lime); }
     .task-title-box { min-width: 0; flex: 1; }
-    .task-name { font-size: 15px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .task-name.done { color: var(--muted); text-decoration: line-through; }
-    .task-name.cancelled { color: #5C5C66; text-decoration: line-through; }
-    .task-sub-meta { font-family: var(--font-mono); font-size: 11px; color: var(--muted); margin-top: 2px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .task-time-chip {
-      display: inline-flex; align-items: center; gap: 3px;
-      padding: 1px 7px; border-radius: 99px;
-      background: var(--surface-2); border: 1px solid var(--border);
-      color: var(--text); cursor: pointer;
+    .task-name { font-size: 15px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 6px; }
+    .task-rew-tag {
+      font-family: var(--font-mono); font-size: 10px; font-weight: 700;
+      padding: 1px 6px; border-radius: 99px;
+      background: rgba(226, 243, 166, 0.14); color: var(--lime);
+      flex-shrink: 0;
     }
+    .task-sub-meta { font-family: var(--font-mono); font-size: 11px; color: var(--muted); margin-top: 2px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .task-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
 
     .tbtn {
@@ -548,14 +550,12 @@
     }
     .tbtn:active { transform: translateY(-3px) scale(0.95); }
     .tbtn.partial { color: var(--butter); border-color: rgba(245, 235, 145, 0.25); }
-    .tbtn.partial.active { background: var(--butter); color: var(--ink); }
     .tbtn.missed { color: var(--coral); border-color: rgba(232, 131, 92, 0.28); }
-    .tbtn.missed.active { background: var(--coral); color: var(--ink); }
+    .tbtn.reward-act { color: var(--lime); border-color: rgba(226, 243, 166, 0.3); }
     .tbtn.free-p { color: var(--coral); border-color: rgba(232, 131, 92, 0.35); }
     .tbtn.free-r { color: var(--lime); border-color: rgba(226, 243, 166, 0.35); }
     .tbtn.timer-pill { color: var(--sky); border-color: rgba(164, 199, 212, 0.35); }
     .tbtn.cancel-pill { color: var(--muted); font-family: var(--font-sans); padding: 6px 8px; }
-    .tbtn.cancel-pill.active { background: var(--surface-3); color: var(--text); border-color: #52525E; }
     .tbtn.selected-target { background: var(--accent); color: var(--ink); border-color: var(--accent); }
 
     .slider-bar {
@@ -577,6 +577,7 @@
       background: var(--coral); border: 2px solid var(--ink); cursor: pointer;
       box-shadow: 0 2px 8px rgba(0,0,0,0.45);
     }
+    .unit-slider.reward-slider::-webkit-slider-thumb { background: var(--lime); }
 
     /* Logs */
     .log-list { display: flex; flex-direction: column; max-height: 360px; overflow-y: auto; }
@@ -591,6 +592,8 @@
     .log-amt { font-family: var(--font-mono); font-size: 13px; font-weight: 700; padding: 3px 9px; border-radius: 999px; }
     .log-amt.penalty { background: rgba(232, 131, 92, 0.14); color: var(--coral); }
     .log-amt.reward { background: rgba(226, 243, 166, 0.14); color: var(--lime); }
+    .log-amt.zero { background: rgba(226, 243, 166, 0.1); color: var(--lime); }
+    .log-amt.cancelled { background: var(--surface-2); color: var(--muted); }
     .log-del { width: 26px; height: 26px; border-radius: 50%; color: var(--muted); display: grid; place-items: center; font-size: 15px; }
     .log-del:hover, .log-del:active { background: var(--surface-3); color: var(--coral); }
 
@@ -619,6 +622,19 @@
       border-bottom: 1px solid var(--border);
     }
 
+    .bulk-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 8px;
+    }
+    .bulk-bar.open { display: flex; animation: floatNotchPop 0.22s var(--spring); }
+
     .preset-chip {
       padding: 6px 11px;
       border-radius: 999px;
@@ -634,21 +650,11 @@
     }
     .preset-chip:active { transform: translateY(-2px) scale(0.95); background: var(--accent); color: var(--ink); }
 
-    .sched-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(122px, 1fr));
-      gap: 6px;
-    }
+    .sched-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(122px, 1fr)); gap: 6px; }
     .sched-cell {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 7px 9px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-family: var(--font-mono);
-      font-size: 11px;
+      background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
+      padding: 7px 9px; display: flex; align-items: center; justify-content: space-between;
+      font-family: var(--font-mono); font-size: 11px;
     }
 
     .check-pill {
@@ -954,30 +960,39 @@
               <div class="mode-switch" style="width:fit-content;">
                 <button id="t-mode-preset" class="active-accent">預設/拉把</button>
                 <button id="t-mode-free">自由賞罰</button>
-                <button id="t-mode-timer">計時逾時</button>
+                <button id="t-mode-timer">計時模式</button>
               </div>
 
               <div id="t-preset-fields" style="display:flex;flex-direction:column;gap:8px;">
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
                   <div>
-                    <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">未完成 (豆)</div>
+                    <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">未完成(罰)</div>
                     <input type="number" step="0.5" min="0" class="input-field" id="t-partial" value="1" />
                   </div>
                   <div>
-                    <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">沒進行 / 基準 (豆)</div>
+                    <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">沒做/基準</div>
                     <input type="number" step="0.5" min="0" class="input-field" id="t-missed" value="1" />
                   </div>
+                  <div>
+                    <div style="font-size:11px;color:var(--lime);margin-bottom:4px;">完成賞(豆)</div>
+                    <input type="number" step="0.5" min="0" class="input-field" id="t-reward-done" value="0" />
+                  </div>
                 </div>
-                <label class="check-pill">
-                  <input type="checkbox" id="t-use-slider" />
-                  <span>開啟拉把（0.5 單位起，最高</span>
-                  <input type="number" min="1" max="20" value="5" id="t-slider-max" style="width:46px;background:var(--surface-2);border:1px solid var(--border);border-radius:6px;padding:2px 6px;text-align:center;" onclick="event.stopPropagation();" />
-                  <span>單位）</span>
-                </label>
+                <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                  <label class="check-pill" style="flex:1;">
+                    <input type="checkbox" id="t-use-slider" />
+                    <span>拉把(0.5單位) 最高</span>
+                    <input type="number" min="1" max="20" value="5" id="t-slider-max" style="width:44px;background:var(--surface-2);border:1px solid var(--border);border-radius:6px;padding:2px 4px;text-align:center;" onclick="event.stopPropagation();" />
+                  </label>
+                  <select id="t-slider-type" class="input-field" style="width:auto;">
+                    <option value="penalty">拉把：罰</option>
+                    <option value="reward">拉把：賞</option>
+                  </select>
+                </div>
               </div>
 
               <div id="t-timer-fields" style="display:none;flex-direction:column;gap:8px;">
-                <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+                <div style="display:grid;grid-template-columns:1fr 1.2fr;gap:8px;">
                   <div>
                     <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">計算基準</div>
                     <select id="t-timer-ref" class="input-field">
@@ -986,12 +1001,26 @@
                     </select>
                   </div>
                   <div>
+                    <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">計時條件</div>
+                    <select id="t-timer-cond" class="input-field">
+                      <option value="overtime">逾時罰</option>
+                      <option value="early">提早賞 (早於安全分)</option>
+                      <option value="both">安全內賞 + 逾時罰</option>
+                    </select>
+                  </div>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+                  <div>
                     <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">安全 (分)</div>
                     <input type="number" min="0" class="input-field" id="t-timer-safe" value="10" />
                   </div>
                   <div>
-                    <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">每分罰 (豆)</div>
-                    <input type="number" step="0.5" min="0.5" class="input-field" id="t-timer-rate" value="1" />
+                    <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">每分 (豆)</div>
+                    <input type="number" step="0.5" min="0" class="input-field" id="t-timer-rate" value="1" />
+                  </div>
+                  <div>
+                    <div style="font-size:11px;color:var(--lime);margin-bottom:4px;">達標賞 (豆)</div>
+                    <input type="number" step="0.5" min="0" class="input-field" id="t-timer-reward" value="0" />
                   </div>
                 </div>
               </div>
@@ -1026,18 +1055,22 @@
                 </select>
               </div>
               <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-                <select id="pbtn-timer-ref" class="input-field" style="width:auto;flex:1;min-width:110px;">
+                <select id="pbtn-timer-ref" class="input-field" style="width:auto;flex:1;min-width:120px;">
                   <option value="">一般手動輸數字</option>
                   <option value="start">計時：跟「起」算</option>
                   <option value="end">計時：跟「訖」算</option>
                 </select>
-                <div id="pbtn-timer-opts" style="display:none;gap:6px;align-items:center;">
-                  <input type="number" min="0" id="pbtn-safe" class="input-field" value="10" style="width:68px;" title="安全分鐘" placeholder="分" />
-                  <span style="font-size:11px;color:var(--muted);">分</span>
-                  <input type="number" step="0.5" min="0.5" id="pbtn-rate" class="input-field" value="1" style="width:68px;" title="每分罰豆" placeholder="豆" />
-                  <span style="font-size:11px;color:var(--muted);">豆/分</span>
-                </div>
                 <button class="btn-primary" id="add-pbtn-btn" style="flex-shrink:0;padding:10px 16px;">+ 新增</button>
+              </div>
+              <div id="pbtn-timer-opts" style="display:none;grid-template-columns:1.2fr 0.8fr 0.8fr 0.8fr;gap:6px;">
+                <select id="pbtn-cond" class="input-field" style="font-size:12px;padding:8px;">
+                  <option value="overtime">逾時罰</option>
+                  <option value="early">提早賞</option>
+                  <option value="both">內賞外罰</option>
+                </select>
+                <input type="number" min="0" id="pbtn-safe" class="input-field" value="10" placeholder="安全分" title="安全分鐘" />
+                <input type="number" step="0.5" min="0" id="pbtn-rate" class="input-field" value="1" placeholder="豆/分" title="每分豆" />
+                <input type="number" step="0.5" min="0" id="pbtn-rew" class="input-field" value="0" placeholder="達標賞" title="達標固定賞" />
               </div>
               <div id="manage-pbtn-list"></div>
             </div>
@@ -1048,8 +1081,13 @@
           <div class="card">
             <div class="card-head">
               <div class="card-title"><span id="manage-tasks-owner">事項排序與設定</span></div>
-              <button class="btn-ghost" id="open-apply-modal" style="padding:5px 10px;font-size:12px;">套裝套用</button>
+              <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                <button class="mono-badge" id="toggle-bulk-btn" style="cursor:pointer;">多選</button>
+                <button class="mono-badge" id="clear-all-tasks-btn" style="cursor:pointer;color:var(--coral);">清空</button>
+                <button class="btn-ghost" id="open-apply-modal" style="padding:4px 9px;font-size:11px;">套裝套用</button>
+              </div>
             </div>
+
             <div class="filter-bar">
               <input type="search" class="mini-input" id="manage-task-search" placeholder="搜尋項目..." style="padding:8px 11px;font-size:13px;" />
               <div class="weekday-row" id="manage-task-filter-days">
@@ -1063,6 +1101,12 @@
                 <button class="wday-btn" data-fday="0">日</button>
               </div>
             </div>
+
+            <div class="bulk-bar" id="bulk-bar">
+              <button class="mono-badge" id="bulk-select-all" style="cursor:pointer;">全選當前</button>
+              <button class="mono-badge" id="bulk-delete-btn" style="cursor:pointer;background:rgba(232,131,92,0.18);color:var(--coral);border-color:var(--coral);">刪除所選 (0)</button>
+            </div>
+
             <div id="manage-task-list"></div>
           </div>
 
@@ -1283,13 +1327,20 @@
         <button class="mono-badge" id="tm-nudge-now" style="cursor:pointer;">現在</button>
       </div>
       <div class="calc-formula-box" id="tm-formula-box">---</div>
-      <div style="display:grid;grid-template-columns:1fr 1.3fr;gap:8px;">
+      <div style="display:grid;grid-template-columns:96px 0.9fr 1.2fr;gap:8px;align-items:end;">
         <div>
-          <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">罰豆數 (可手動改)</div>
+          <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">類型</div>
+          <div class="mode-switch" style="width:100%;">
+            <button id="tm-type-pen" style="flex:1;padding:9px 0;" class="active-penalty">罰</button>
+            <button id="tm-type-rew" style="flex:1;padding:9px 0;">賞</button>
+          </div>
+        </div>
+        <div>
+          <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">豆數</div>
           <input type="number" step="0.5" min="0" id="tm-amount" class="input-field" style="font-family:var(--font-mono);font-size:18px;font-weight:700;" />
         </div>
         <div>
-          <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">註記 (選填)</div>
+          <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">註記</div>
           <input type="text" id="tm-note" class="input-field" placeholder="註記" />
         </div>
       </div>
@@ -1353,7 +1404,7 @@
     </div>
   </div>
 
-  <!-- Modal: Copy Full Student Setup (不包含賞罰記錄) -->
+  <!-- Modal: Copy Full Student Setup -->
   <div class="modal-backdrop" id="copy-student-modal">
     <div class="modal-box">
       <div class="card-head" style="margin-bottom:0;">
@@ -1367,8 +1418,8 @@
           <span id="copy-opt-tasks-lbl">固定事項</span>
         </label>
         <div class="mode-switch" id="copy-task-mode-switch" style="width:fit-content;">
-          <button id="copy-mode-replace" class="active-accent">取代目標原有事項</button>
-          <button id="copy-mode-append">保留並追加</button>
+          <button id="copy-mode-dedupe" class="active-accent">不重複追加(僅補新項)</button>
+          <button id="copy-mode-replace">取代目標原有事項</button>
         </div>
         <label class="check-pill">
           <input type="checkbox" id="copy-opt-sched" checked />
@@ -1396,13 +1447,15 @@
     const DEFAULT_CLOUD_URL = "https://script.google.com/macros/s/AKfycbwrQlE0Z33PdYwK1SvfYwMMgosEdoLrSNRxaWlfMXo9MkHvzQr3GEusGg2TkgnObasR/exec";
 
     const PALETTE = [
-      { id: 'sky', hex: '#A4C7D4' },
-      { id: 'butter', hex: '#F5EB91' },
-      { id: 'lime', hex: '#E2F3A6' },
-      { id: 'lavender', hex: '#B2A4EA' },
-      { id: 'coral', hex: '#EA9171' },
-      { id: 'mint', hex: '#97DFD6' }
+      { id: 'sky', hex: '#A4C7D4', deep: '#0D4F6B' },
+      { id: 'butter', hex: '#F5EB91', deep: '#7A5200' },
+      { id: 'lime', hex: '#E2F3A6', deep: '#235C14' },
+      { id: 'lavender', hex: '#B2A4EA', deep: '#432889' },
+      { id: 'coral', hex: '#EA9171', deep: '#8C280E' },
+      { id: 'mint', hex: '#97DFD6', deep: '#0A5C52' }
     ];
+    const getDeepColor = (hex) => (PALETTE.find(p => p.hex.toLowerCase() === String(hex || '').toLowerCase())?.deep) || '#0D4F6B';
+
     const WEEKDAYS_SHORT = ['日', '一', '二', '三', '四', '五', '六'];
     const STORAGE_KEY = 'doudou_records_v2';
     const CLOUD_URL_KEY = 'doudou_cloud_url';
@@ -1471,6 +1524,8 @@
       showAllTasksToday: false,
       manageFilterDays: new Set(),
       manageSearch: '',
+      bulkMode: false,
+      bulkSelected: new Set(),
       padValue: '',
       padMode: 'penalty',
       padTarget: null,
@@ -1480,10 +1535,11 @@
       editingStudentId: null,
       editingTimeTarget: null,
       pendingTimer: null,
+      timerResultType: 'penalty',
       editingLogId: null,
       editingLogType: 'penalty',
       copySourceStudentId: null,
-      copyTaskMode: 'replace',
+      copyTaskMode: 'dedupe',
       selectedColor: PALETTE[0].hex,
       applySourceItems: null,
       syncing: false,
@@ -1554,7 +1610,7 @@
       }
       if (getPresetBtns().length === 0 && !localStorage.getItem('doudou_pbtn_seeded')) {
         localStorage.setItem('doudou_pbtn_seeded', '1');
-        const p1 = { id: 'pbtn_default_1', title: '忘記cmb', type: 'penalty', timerRef: '', timerSafe: 10, timerRate: 1, order: 0 };
+        const p1 = { id: 'pbtn_default_1', title: '忘記cmb', type: 'penalty', timerRef: '', timerCond: 'overtime', timerSafe: 10, timerRate: 1, timerReward: 0, order: 0 };
         recordMap[p1.id] = { id: p1.id, kind: 'preset_btn', updatedAt: 1, deleted: false, data: p1, dirty: true };
         saveLocalMap();
       }
@@ -1789,7 +1845,14 @@
       showToast('已清除今日時間');
     };
 
-    // ==================== 計時結算確認與晚 Check 微調 ====================
+    // ==================== 計時結算確認與雙向賞罰計算 ====================
+    function updateTimerTypeUI() {
+      $('tm-type-pen').className = state.timerResultType === 'penalty' ? 'active-penalty' : '';
+      $('tm-type-rew').className = state.timerResultType === 'reward' ? 'active-reward' : '';
+    }
+    $('tm-type-pen').onclick = () => { state.timerResultType = 'penalty'; updateTimerTypeUI(); };
+    $('tm-type-rew').onclick = () => { state.timerResultType = 'reward'; updateTimerTypeUI(); };
+
     function openTimerConfirmModal(cfg) {
       const punch = getEffectivePunch();
       const refTs = cfg.timerRef === 'end' ? punch.endTime : punch.startTime;
@@ -1816,6 +1879,8 @@
       if (!refHM) {
         box.className = 'calc-formula-box warn';
         box.textContent = `尚未設定「${pt.timerRef === 'end' ? '收拾(訖)' : '到課(起)'}」— 請補填基準時間或手動輸入豆數`;
+        state.timerResultType = pt.timerCond === 'early' ? 'reward' : 'penalty';
+        updateTimerTypeUI();
         $('tm-amount').value = 0;
         $('tm-note').value = '';
         return;
@@ -1826,13 +1891,65 @@
       const elapsedMin = Math.max(0, Math.floor(nowTs / 60000) - Math.floor(refTs / 60000));
       const safe = Number(pt.timerSafe) || 0;
       const rate = Number(pt.timerRate) || 0;
-      const overtime = Math.max(0, elapsedMin - safe);
-      const penalty = Math.round(overtime * rate * 100) / 100;
+      const flatRew = Number(pt.timerReward) || 0;
+      const cond = pt.timerCond || 'overtime';
 
+      let resType = 'penalty';
+      let amt = 0;
+      let formulaTxt = '';
+      let noteTxt = '';
+
+      if (cond === 'early') {
+        resType = 'reward';
+        if (elapsedMin <= safe) {
+          const saved = Math.max(0, safe - elapsedMin);
+          amt = Math.round((flatRew + saved * rate) * 100) / 100;
+          formulaTxt = `經過 ${elapsedMin}分 ≤ 安全 ${safe}分 (提早 ${saved}分 × ${fmtNum(rate)} + 達標 ${fmtNum(flatRew)})`;
+          noteTxt = saved > 0 ? `提早${saved}分` : `達標(${elapsedMin}分)`;
+        } else {
+          amt = 0;
+          formulaTxt = `經過 ${elapsedMin}分 > 安全 ${safe}分 (未達提早獎條件)`;
+          noteTxt = `逾時${elapsedMin - safe}分`;
+        }
+      } else if (cond === 'both') {
+        if (elapsedMin <= safe) {
+          resType = 'reward';
+          amt = flatRew;
+          formulaTxt = `經過 ${elapsedMin}分 ≤ 安全 ${safe}分 → 安全內達標賞 ${fmtNum(flatRew)}豆`;
+          noteTxt = `安全達標(${elapsedMin}分)`;
+        } else {
+          resType = 'penalty';
+          const overtime = elapsedMin - safe;
+          amt = Math.round(overtime * rate * 100) / 100;
+          formulaTxt = `經過 ${elapsedMin}分 − 安全 ${safe}分 = 逾時 ${overtime}分 × ${fmtNum(rate)}豆/分`;
+          noteTxt = `逾時${overtime}分`;
+        }
+      } else {
+        if (elapsedMin > safe) {
+          resType = 'penalty';
+          const overtime = elapsedMin - safe;
+          amt = Math.round(overtime * rate * 100) / 100;
+          formulaTxt = `經過 ${elapsedMin}分 − 安全 ${safe}分 = 逾時 ${overtime}分 × ${fmtNum(rate)}豆/分`;
+          noteTxt = `逾時${overtime}分`;
+        } else if (flatRew > 0) {
+          resType = 'reward';
+          amt = flatRew;
+          formulaTxt = `經過 ${elapsedMin}分 ≤ 安全 ${safe}分 → 安全內達標賞 ${fmtNum(flatRew)}豆`;
+          noteTxt = `安全達標(${elapsedMin}分)`;
+        } else {
+          resType = 'penalty';
+          amt = 0;
+          formulaTxt = `經過 ${elapsedMin}分 ≤ 安全 ${safe}分 (安全時間內 0豆)`;
+          noteTxt = `安全內(${elapsedMin}分)`;
+        }
+      }
+
+      state.timerResultType = resType;
+      updateTimerTypeUI();
       box.className = 'calc-formula-box';
-      box.textContent = `經過 ${elapsedMin}分 − 安全 ${safe}分 = 逾時 ${overtime}分 × ${fmtNum(rate)}豆/分`;
-      $('tm-amount').value = penalty;
-      $('tm-note').value = overtime > 0 ? `逾時${overtime}分` : `安全內(${elapsedMin}分)`;
+      box.textContent = formulaTxt;
+      $('tm-amount').value = amt;
+      $('tm-note').value = noteTxt;
     }
 
     function nudgeTimerNow(deltaMin) {
@@ -1886,7 +2003,7 @@
 
       if (amt > 0) {
         addLog({
-          type: 'penalty', amount: amt, reason: pt.title, note,
+          type: state.timerResultType, amount: amt, reason: pt.title, note,
           taskId: pt.taskId || null, statusType: pt.taskId ? 'done' : null, customTimestamp: nowTs
         });
       } else if (pt.taskId) {
@@ -2013,55 +2130,102 @@
       showToast(`${type === 'penalty' ? '罰' : '賞'} ${k} 豆 · ${entry.reason}`);
     }
 
+    // Deleting a log clears its linked task status if no other logs for that task remain today -> task reappears!
     function deleteLog(logId) {
       const rec = recordMap[logId];
       if (!rec || rec.deleted) return;
       const backup = { ...rec.data };
-      upsertRecord(logId, 'log', null, true);
+      const sidKey = `status_${backup.date}_${backup.studentId}`;
+      const curStatuses = { ...getDayStatuses(backup.studentId, backup.date) };
+      const prevTaskStatus = backup.taskId ? curStatuses[backup.taskId] : null;
+
+      const batch = [{ id: logId, kind: 'log', deleted: true }];
+      if (backup.taskId) {
+        const remainingForTask = getDayLogs(backup.studentId, backup.date)
+          .some(l => l.id !== logId && l.taskId === backup.taskId);
+        if (!remainingForTask && curStatuses[backup.taskId]) {
+          delete curStatuses[backup.taskId];
+          batch.push({
+            id: sidKey,
+            kind: 'status',
+            data: { studentId: backup.studentId, date: backup.date, statuses: curStatuses }
+          });
+        }
+      }
+
+      batchUpsert(batch);
       renderHome();
       showToast(`已刪除 ${fmtNum(backup.amount)} 豆`, () => {
-        upsertRecord(logId, 'log', backup, false);
+        const restoreBatch = [{ id: logId, kind: 'log', data: backup }];
+        if (backup.taskId && prevTaskStatus) {
+          const nextStatuses = { ...getDayStatuses(backup.studentId, backup.date), [backup.taskId]: prevTaskStatus };
+          restoreBatch.push({
+            id: sidKey,
+            kind: 'status',
+            data: { studentId: backup.studentId, date: backup.date, statuses: nextStatuses }
+          });
+        }
+        batchUpsert(restoreBatch);
+        renderHome();
+      });
+    }
+
+    function clearTaskStatus(taskId, taskTitle) {
+      const sidKey = `status_${state.date}_${state.currentStudentId}`;
+      const statuses = { ...getDayStatuses() };
+      const prev = statuses[taskId];
+      if (!prev) return;
+      delete statuses[taskId];
+      upsertRecord(sidKey, 'status', { studentId: state.currentStudentId, date: state.date, statuses });
+      renderHome();
+      showToast(`已取消「${taskTitle}」登記`, () => {
+        const next = { ...getDayStatuses(), [taskId]: prev };
+        upsertRecord(sidKey, 'status', { studentId: state.currentStudentId, date: state.date, statuses: next });
         renderHome();
       });
     }
 
     function toggleTaskCancel(task) {
       const statuses = { ...getDayStatuses() };
-      const cur = getStatusInfo(statuses, task.id);
-      if (cur.state === 'cancelled') delete statuses[task.id];
-      else statuses[task.id] = { state: 'cancelled', timestamp: Date.now() };
+      statuses[task.id] = { state: 'cancelled', timestamp: Date.now() };
       upsertRecord(`status_${state.date}_${state.currentStudentId}`, 'status', {
         studentId: state.currentStudentId, date: state.date, statuses
       });
       renderHome();
+      showToast(`「${task.title}」今日不計`);
     }
 
     function toggleTaskCheck(task) {
-      const statuses = { ...getDayStatuses() };
-      const cur = getStatusInfo(statuses, task.id);
-
-      if (cur.state === 'done') {
-        delete statuses[task.id];
-        upsertRecord(`status_${state.date}_${state.currentStudentId}`, 'status', {
-          studentId: state.currentStudentId, date: state.date, statuses
-        });
-        renderHome();
-        return;
-      }
-
       if (task.mode === 'timer') {
         openTimerConfirmModal({
           title: task.title, taskId: task.id,
-          timerRef: task.timerRef || 'start', timerSafe: task.timerSafe ?? 10, timerRate: task.timerRate ?? 1
+          timerRef: task.timerRef || 'start',
+          timerCond: task.timerCond || 'overtime',
+          timerSafe: task.timerSafe ?? 10,
+          timerRate: task.timerRate ?? 1,
+          timerReward: task.timerReward ?? 0
         });
         return;
       }
 
+      if (Number(task.rewardDone) > 0) {
+        addLog({
+          type: 'reward',
+          amount: task.rewardDone,
+          reason: task.title,
+          taskId: task.id,
+          statusType: 'done'
+        });
+        return;
+      }
+
+      const statuses = { ...getDayStatuses() };
       statuses[task.id] = { state: 'done', timestamp: Date.now() };
       upsertRecord(`status_${state.date}_${state.currentStudentId}`, 'status', {
         studentId: state.currentStudentId, date: state.date, statuses
       });
       renderHome();
+      showToast(`✓ ${task.title}`);
     }
 
     // Floating Wheel
@@ -2088,7 +2252,11 @@
           if (b.timerRef) {
             openTimerConfirmModal({
               title: b.title, taskId: null,
-              timerRef: b.timerRef, timerSafe: b.timerSafe ?? 10, timerRate: b.timerRate ?? 1
+              timerRef: b.timerRef,
+              timerCond: b.timerCond || (b.type === 'reward' ? 'early' : 'overtime'),
+              timerSafe: b.timerSafe ?? 10,
+              timerRate: b.timerRate ?? 1,
+              timerReward: b.timerReward ?? 0
             });
           } else {
             state.padTarget = { id: b.id, title: b.title, isPresetBtn: true };
@@ -2116,7 +2284,7 @@
       }
       const id = 'pbtn_' + uid();
       upsertRecord(id, 'preset_btn', {
-        id, title, type: state.padMode, timerRef: '', timerSafe: 10, timerRate: 1, order: getPresetBtns().length
+        id, title, type: state.padMode, timerRef: '', timerCond: 'overtime', timerSafe: 10, timerRate: 1, timerReward: 0, order: getPresetBtns().length
       });
       state.padTarget = { id, title, isPresetBtn: true };
       $('pad-custom-item').value = '';
@@ -2212,8 +2380,7 @@
     const getCurStudent = () => getStudents().find(s => s.id === state.currentStudentId) || null;
 
     function scrollToPadHighlight() {
-      const pad = $('numpad-card');
-      pad.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      $('numpad-card').scrollIntoView({ behavior: 'smooth', block: 'center' });
       hopEl($('pad-display'));
     }
 
@@ -2226,6 +2393,7 @@
         b.innerHTML = `<span class="dot" style="background:${s.color}"></span><span>${esc(s.name)}</span>`;
         b.onclick = () => {
           state.currentStudentId = s.id; state.padTarget = null;
+          state.bulkSelected.clear();
           localStorage.setItem('doudou_cur_student', s.id);
           hopEl(b); renderAll();
         };
@@ -2285,6 +2453,7 @@
       const stu = getCurStudent();
       const accent = stu ? stu.color : PALETTE[0].hex;
       document.documentElement.style.setProperty('--accent', accent);
+      document.documentElement.style.setProperty('--accent-deep', getDeepColor(accent));
 
       $('date-label').textContent = state.date.replace(/-/g, '/');
       $('date-picker').value = state.date;
@@ -2303,6 +2472,7 @@
       $('hero-verb').textContent = totals.verb;
       $('hero-total').textContent = fmtNum(totals.absNet);
       $('hero-np').textContent = totals.npText;
+      $('open-export-btn').classList.toggle('win-mode', totals.diff > 0);
 
       const punch = getEffectivePunch();
       const sb = $('punch-start-btn'), eb = $('punch-end-btn');
@@ -2321,18 +2491,20 @@
       const activeTasks = visibleTasks.filter(t => getStatusInfo(statuses, t.id).state !== 'cancelled');
       const doneCount = activeTasks.filter(t => getStatusInfo(statuses, t.id).state === 'done').length;
       $('hero-progress').textContent = `${doneCount}/${activeTasks.length} 完成`;
-      $('today-task-count').textContent = visibleTasks.length;
       $('toggle-all-tasks').textContent = state.showAllTasksToday ? '顯示全部' : '僅今日';
+
+      // 固定事項登記即消失：只顯示今日尚未登記任何狀態的項目
+      const pendingTasks = visibleTasks.filter(t => !getStatusInfo(statuses, t.id).state);
+      $('today-task-count').textContent = pendingTasks.length;
 
       const tList = $('today-task-list');
       tList.innerHTML = '';
       if (visibleTasks.length === 0) {
         tList.innerHTML = `<div class="empty-msg">無固定事項</div>`;
+      } else if (pendingTasks.length === 0) {
+        tList.innerHTML = `<div class="empty-msg">已全數登記（可於下方明細刪除恢復）</div>`;
       } else {
-        visibleTasks.forEach(t => {
-          const info = getStatusInfo(statuses, t.id);
-          const st = info.state;
-          const isCancelled = st === 'cancelled';
+        pendingTasks.forEach(t => {
           const row = document.createElement('div');
           row.className = 'task-row';
 
@@ -2343,39 +2515,23 @@
           left.className = 'task-left';
 
           const checkEl = document.createElement('div');
-          checkEl.className = `task-check ${st}`;
-          checkEl.textContent = st === 'done' ? '✓' : st === 'partial' ? '!' : st === 'missed' ? '×' : st === 'cancelled' ? '消' : '';
+          checkEl.className = 'task-check';
+          checkEl.textContent = '';
 
           const titleBox = document.createElement('div');
           titleBox.className = 'task-title-box';
           const nameEl = document.createElement('div');
-          nameEl.className = `task-name ${st === 'done' ? 'done' : st === 'cancelled' ? 'cancelled' : ''}`;
-          nameEl.textContent = t.title;
+          nameEl.className = 'task-name';
+          const rewTag = (Number(t.rewardDone) > 0 && t.mode !== 'timer')
+            ? `<span class="task-rew-tag">+${fmtNum(t.rewardDone)}賞</span>` : '';
+          nameEl.innerHTML = `<span>${esc(t.title)}</span>${rewTag}`;
           titleBox.appendChild(nameEl);
 
-          const hasMeta = info.timestamp || t.mode === 'timer' || isCancelled;
-          if (hasMeta) {
+          if (t.mode === 'timer') {
             const subEl = document.createElement('div');
             subEl.className = 'task-sub-meta';
-            if (isCancelled) {
-              const cSpan = document.createElement('span');
-              cSpan.textContent = '今日不計';
-              subEl.appendChild(cSpan);
-            } else if (info.timestamp) {
-              const tChip = document.createElement('span');
-              tChip.className = 'task-time-chip';
-              tChip.textContent = `已記 ${fmtHM(info.timestamp)} ✎`;
-              tChip.onclick = (e) => {
-                e.stopPropagation();
-                openTimeModal({ type: 'task', taskId: t.id }, info.timestamp);
-              };
-              subEl.appendChild(tChip);
-            }
-            if (t.mode === 'timer' && !isCancelled) {
-              const tmSpan = document.createElement('span');
-              tmSpan.textContent = `${t.timerRef === 'end' ? '訖' : '起'}後>${t.timerSafe}分 · ${fmtNum(t.timerRate)}豆/分`;
-              subEl.appendChild(tmSpan);
-            }
+            const condLbl = t.timerCond === 'early' ? '提早賞' : t.timerCond === 'both' ? '內賞外罰' : '逾時罰';
+            subEl.textContent = `${t.timerRef === 'end' ? '訖' : '起'} · ${condLbl}(${t.timerSafe}分)`;
             titleBox.appendChild(subEl);
           }
 
@@ -2385,72 +2541,74 @@
           const acts = document.createElement('div');
           acts.className = 'task-actions';
 
-          if (!isCancelled) {
-            if (t.mode === 'timer') {
-              const bt = document.createElement('button');
-              bt.className = 'tbtn timer-pill';
-              bt.textContent = st === 'done' ? '重算' : '計時';
-              bt.onclick = () => {
-                hopEl(bt);
-                openTimerConfirmModal({
-                  title: t.title, taskId: t.id,
-                  timerRef: t.timerRef || 'start', timerSafe: t.timerSafe ?? 10, timerRate: t.timerRate ?? 1
-                });
-              };
-              acts.appendChild(bt);
-            } else if (t.mode === 'free') {
-              const isSel = state.padTarget?.id === t.id;
-              const bPen = document.createElement('button');
-              bPen.className = 'tbtn free-p' + (isSel && state.padMode === 'penalty' ? ' selected-target' : '');
-              bPen.textContent = state.padValue ? `罰${state.padValue}` : '罰';
-              bPen.onclick = () => {
-                hopEl(bPen);
-                if (state.padValue) {
-                  addLog({ type: 'penalty', amount: parseFloat(state.padValue), reason: t.title, taskId: t.id, statusType: 'missed' });
-                  state.padValue = ''; state.padTarget = null; renderNumpad();
-                } else {
-                  state.padMode = 'penalty';
-                  state.padTarget = isSel ? null : { id: t.id, title: t.title };
-                  renderNumpad(); renderHome();
-                  if (state.padTarget) scrollToPadHighlight();
-                }
-              };
-              const bRew = document.createElement('button');
-              bRew.className = 'tbtn free-r' + (isSel && state.padMode === 'reward' ? ' selected-target' : '');
-              bRew.textContent = state.padValue ? `賞${state.padValue}` : '賞';
-              bRew.onclick = () => {
-                hopEl(bRew);
-                if (state.padValue) {
-                  addLog({ type: 'reward', amount: parseFloat(state.padValue), reason: t.title, taskId: t.id, statusType: 'done' });
-                  state.padValue = ''; state.padTarget = null; renderNumpad();
-                } else {
-                  state.padMode = 'reward';
-                  state.padTarget = isSel ? null : { id: t.id, title: t.title };
-                  renderNumpad(); renderHome();
-                  if (state.padTarget) scrollToPadHighlight();
-                }
-              };
-              acts.append(bPen, bRew);
-            } else {
-              if (Number(t.penaltyPartial) > 0) {
-                const bp = document.createElement('button');
-                bp.className = 'tbtn partial' + (st === 'partial' ? ' active' : '');
-                bp.textContent = `未完-${fmtNum(t.penaltyPartial)}`;
-                bp.onclick = () => { hopEl(bp); addLog({ type: 'penalty', amount: t.penaltyPartial, reason: `${t.title}(未完)`, taskId: t.id, statusType: 'partial' }); };
-                acts.appendChild(bp);
+          if (t.mode === 'timer') {
+            const bt = document.createElement('button');
+            bt.className = 'tbtn timer-pill';
+            bt.textContent = '計時';
+            bt.onclick = () => {
+              hopEl(bt);
+              openTimerConfirmModal({
+                title: t.title, taskId: t.id,
+                timerRef: t.timerRef || 'start',
+                timerCond: t.timerCond || 'overtime',
+                timerSafe: t.timerSafe ?? 10,
+                timerRate: t.timerRate ?? 1,
+                timerReward: t.timerReward ?? 0
+              });
+            };
+            acts.appendChild(bt);
+          } else if (t.mode === 'free') {
+            const isSel = state.padTarget?.id === t.id;
+            const bPen = document.createElement('button');
+            bPen.className = 'tbtn free-p' + (isSel && state.padMode === 'penalty' ? ' selected-target' : '');
+            bPen.textContent = state.padValue ? `罰${state.padValue}` : '罰';
+            bPen.onclick = () => {
+              hopEl(bPen);
+              if (state.padValue) {
+                addLog({ type: 'penalty', amount: parseFloat(state.padValue), reason: t.title, taskId: t.id, statusType: 'missed' });
+                state.padValue = ''; state.padTarget = null; renderNumpad();
+              } else {
+                state.padMode = 'penalty';
+                state.padTarget = isSel ? null : { id: t.id, title: t.title };
+                renderNumpad(); renderHome();
+                if (state.padTarget) scrollToPadHighlight();
               }
-              if (Number(t.penaltyMissed) > 0 && !t.useSlider) {
-                const bm = document.createElement('button');
-                bm.className = 'tbtn missed' + (st === 'missed' ? ' active' : '');
-                bm.textContent = `沒做-${fmtNum(t.penaltyMissed)}`;
-                bm.onclick = () => { hopEl(bm); addLog({ type: 'penalty', amount: t.penaltyMissed, reason: `${t.title}(沒做)`, taskId: t.id, statusType: 'missed' }); };
-                acts.appendChild(bm);
+            };
+            const bRew = document.createElement('button');
+            bRew.className = 'tbtn free-r' + (isSel && state.padMode === 'reward' ? ' selected-target' : '');
+            bRew.textContent = state.padValue ? `賞${state.padValue}` : '賞';
+            bRew.onclick = () => {
+              hopEl(bRew);
+              if (state.padValue) {
+                addLog({ type: 'reward', amount: parseFloat(state.padValue), reason: t.title, taskId: t.id, statusType: 'done' });
+                state.padValue = ''; state.padTarget = null; renderNumpad();
+              } else {
+                state.padMode = 'reward';
+                state.padTarget = isSel ? null : { id: t.id, title: t.title };
+                renderNumpad(); renderHome();
+                if (state.padTarget) scrollToPadHighlight();
               }
+            };
+            acts.append(bPen, bRew);
+          } else {
+            if (Number(t.penaltyPartial) > 0) {
+              const bp = document.createElement('button');
+              bp.className = 'tbtn partial';
+              bp.textContent = `未完-${fmtNum(t.penaltyPartial)}`;
+              bp.onclick = () => { hopEl(bp); addLog({ type: 'penalty', amount: t.penaltyPartial, reason: `${t.title}(未完)`, taskId: t.id, statusType: 'partial' }); };
+              acts.appendChild(bp);
+            }
+            if (Number(t.penaltyMissed) > 0 && !t.useSlider) {
+              const bm = document.createElement('button');
+              bm.className = 'tbtn missed';
+              bm.textContent = `沒做-${fmtNum(t.penaltyMissed)}`;
+              bm.onclick = () => { hopEl(bm); addLog({ type: 'penalty', amount: t.penaltyMissed, reason: `${t.title}(沒做)`, taskId: t.id, statusType: 'missed' }); };
+              acts.appendChild(bm);
             }
           }
 
           const bCancel = document.createElement('button');
-          bCancel.className = 'tbtn cancel-pill' + (isCancelled ? ' active' : '');
+          bCancel.className = 'tbtn cancel-pill';
           bCancel.textContent = '消';
           bCancel.title = '今日不計';
           bCancel.onclick = () => { hopEl(bCancel); toggleTaskCancel(t); };
@@ -2459,21 +2617,25 @@
           top.append(left, acts);
           row.appendChild(top);
 
-          if (!isCancelled && t.mode === 'preset' && t.useSlider && Number(t.penaltyMissed) > 0) {
+          if (t.mode === 'preset' && t.useSlider && Number(t.penaltyMissed) > 0) {
             const unitVal = Number(t.penaltyMissed);
             const maxUnits = Number(t.sliderMax) || 5;
             const curUnits = state.sliderValues[t.id] ?? 1;
+            const isRewSlider = t.sliderType === 'reward';
             const sBar = document.createElement('div');
             sBar.className = 'slider-bar';
 
             const slider = document.createElement('input');
-            slider.type = 'range'; slider.className = 'unit-slider';
+            slider.type = 'range';
+            slider.className = 'unit-slider' + (isRewSlider ? ' reward-slider' : '');
             slider.min = '0.5'; slider.max = String(maxUnits); slider.step = '0.5';
             slider.value = String(curUnits);
 
             const sBtn = document.createElement('button');
-            sBtn.className = 'tbtn missed' + (st === 'missed' ? ' active' : '');
-            const updateBtnText = (u) => { sBtn.textContent = `${fmtNum(u)}單位 (-${fmtNum(u * unitVal)}豆)`; };
+            sBtn.className = isRewSlider ? 'tbtn reward-act' : 'tbtn missed';
+            const updateBtnText = (u) => {
+              sBtn.textContent = `${fmtNum(u)}單位 (${isRewSlider ? '+' : '-'}${fmtNum(u * unitVal)}豆)`;
+            };
             updateBtnText(curUnits);
 
             slider.oninput = (e) => {
@@ -2485,7 +2647,13 @@
               hopEl(sBtn);
               const u = state.sliderValues[t.id] ?? 1;
               const beans = Math.round(u * unitVal * 100) / 100;
-              addLog({ type: 'penalty', amount: beans, reason: `${t.title}(${fmtNum(u)}單位)`, taskId: t.id, statusType: 'missed' });
+              addLog({
+                type: isRewSlider ? 'reward' : 'penalty',
+                amount: beans,
+                reason: `${t.title}(${fmtNum(u)}單位)`,
+                taskId: t.id,
+                statusType: isRewSlider ? 'done' : 'missed'
+              });
             };
             sBar.append(slider, sBtn);
             row.appendChild(sBar);
@@ -2495,30 +2663,72 @@
         });
       }
 
-      $('today-log-count').textContent = logs.length;
+      // 當日明細：合併「實際加減豆紀錄」＋「0豆完成 / 消(不計) 固定事項」，刪除任何一項即可讓該事項重新回到上方！
+      const loggedTaskIds = new Set(logs.map(l => l.taskId).filter(Boolean));
+      const feedItems = logs.map(l => ({ kind: 'log', ts: l.timestamp || 0, log: l }));
+
+      allTasks.forEach(t => {
+        const info = getStatusInfo(statuses, t.id);
+        if (!info.state) return;
+        if (info.state === 'cancelled' || (info.state === 'done' && !loggedTaskIds.has(t.id))) {
+          feedItems.push({
+            kind: 'status',
+            ts: info.timestamp || 0,
+            task: t,
+            st: info.state
+          });
+        }
+      });
+
+      feedItems.sort((a, b) => b.ts - a.ts);
+
+      $('today-log-count').textContent = feedItems.length;
       const lList = $('today-log-list');
       lList.innerHTML = '';
-      if (logs.length === 0) {
+      if (feedItems.length === 0) {
         lList.innerHTML = `<div class="empty-msg">尚無明細</div>`;
       } else {
-        logs.forEach(l => {
+        feedItems.forEach(item => {
           const row = document.createElement('div');
           row.className = 'log-row';
-          row.innerHTML = `
-            <div class="log-left" title="點擊修改時間 / 豆數 / 註記">
-              <span class="log-time">${fmtHM(l.timestamp)}</span>
-              <div class="log-text-wrap">
-                <div class="log-reason">${esc(l.reason)}</div>
-                ${l.note ? `<div class="log-note">${esc(l.note)}</div>` : ''}
+          if (item.kind === 'log') {
+            const l = item.log;
+            row.innerHTML = `
+              <div class="log-left" title="點擊修改時間 / 豆數 / 註記">
+                <span class="log-time">${fmtHM(l.timestamp)}</span>
+                <div class="log-text-wrap">
+                  <div class="log-reason">${esc(l.reason)}</div>
+                  ${l.note ? `<div class="log-note">${esc(l.note)}</div>` : ''}
+                </div>
               </div>
-            </div>
-            <div class="log-right">
-              <span class="log-amt ${l.type}">${l.type === 'reward' ? '+' : '-'}${fmtNum(l.amount)}豆</span>
-              <button class="log-del" title="刪除">×</button>
-            </div>
-          `;
-          row.querySelector('.log-left').onclick = () => openLogModal(l);
-          row.querySelector('.log-del').onclick = () => deleteLog(l.id);
+              <div class="log-right">
+                <span class="log-amt ${l.type}">${l.type === 'reward' ? '+' : '-'}${fmtNum(l.amount)}豆</span>
+                <button class="log-del" title="刪除">×</button>
+              </div>
+            `;
+            row.querySelector('.log-left').onclick = () => openLogModal(l);
+            row.querySelector('.log-del').onclick = () => deleteLog(l.id);
+          } else {
+            const t = item.task;
+            const isCancel = item.st === 'cancelled';
+            row.innerHTML = `
+              <div class="log-left" title="${isCancel ? '今日不計' : '點擊調整完成時間'}">
+                <span class="log-time">${item.ts ? fmtHM(item.ts) : '--:--'}</span>
+                <div class="log-text-wrap">
+                  <div class="log-reason">${isCancel ? '消 · ' : '✓ '}${esc(t.title)}</div>
+                  <div class="log-note">${isCancel ? '今日不計' : '固定事項完成'}</div>
+                </div>
+              </div>
+              <div class="log-right">
+                <span class="log-amt ${isCancel ? 'cancelled' : 'zero'}">${isCancel ? '不計' : '0豆'}</span>
+                <button class="log-del" title="取消登記並放回上方">×</button>
+              </div>
+            `;
+            if (!isCancel) {
+              row.querySelector('.log-left').onclick = () => openTimeModal({ type: 'task', taskId: t.id }, item.ts || Date.now());
+            }
+            row.querySelector('.log-del').onclick = () => clearTaskStatus(t.id, t.title);
+          }
           lList.appendChild(row);
         });
       }
@@ -2526,7 +2736,7 @@
 
     $('toggle-all-tasks').onclick = () => { state.showAllTasksToday = !state.showAllTasksToday; renderHome(); };
 
-    // ==================== MANAGE TASKS & PRESET BUTTONS ====================
+    // ==================== MANAGE TASKS, BULK CLEAR & PRESET BUTTONS ====================
     let taskFormMode = 'preset';
     function setTaskFormMode(mode) {
       taskFormMode = mode;
@@ -2568,6 +2778,54 @@
       renderManageTasks();
     });
 
+    function getFilteredManageTasks() {
+      let list = getTasks();
+      if (state.manageFilterDays.size > 0) {
+        list = list.filter(t => (t.days || []).some(d => state.manageFilterDays.has(d)));
+      }
+      if (state.manageSearch) {
+        list = list.filter(t => t.title.toLowerCase().includes(state.manageSearch));
+      }
+      return list;
+    }
+
+    $('toggle-bulk-btn').onclick = () => {
+      state.bulkMode = !state.bulkMode;
+      state.bulkSelected.clear();
+      renderManageTasks();
+    };
+
+    $('bulk-select-all').onclick = () => {
+      const vis = getFilteredManageTasks();
+      const allSel = vis.length > 0 && vis.every(t => state.bulkSelected.has(t.id));
+      if (allSel) vis.forEach(t => state.bulkSelected.delete(t.id));
+      else vis.forEach(t => state.bulkSelected.add(t.id));
+      renderManageTasks();
+    };
+
+    $('bulk-delete-btn').onclick = () => {
+      if (state.bulkSelected.size === 0) return;
+      if (!confirm(`確定刪除所選的 ${state.bulkSelected.size} 項事項？`)) return;
+      const batch = [...state.bulkSelected].map(id => ({ id, kind: 'task', deleted: true }));
+      batchUpsert(batch);
+      state.bulkSelected.clear();
+      state.bulkMode = false;
+      renderAll();
+      showToast(`已刪除 ${batch.length} 項事項`);
+    };
+
+    $('clear-all-tasks-btn').onclick = () => {
+      const all = getTasks();
+      if (all.length === 0) return showToast('目前無事項');
+      const stu = getCurStudent();
+      if (!confirm(`確定清空「${stu?.name || ''}」的全部 ${all.length} 項固定事項？`)) return;
+      batchUpsert(all.map(t => ({ id: t.id, kind: 'task', deleted: true })));
+      state.bulkSelected.clear();
+      state.bulkMode = false;
+      renderAll();
+      showToast('已清空所有事項');
+    };
+
     function resetTaskForm() {
       state.editingTaskId = null;
       $('task-form-title').textContent = '新增固定事項';
@@ -2575,11 +2833,15 @@
       $('t-title').value = '';
       $('t-partial').value = '1';
       $('t-missed').value = '1';
+      $('t-reward-done').value = '0';
       $('t-use-slider').checked = false;
       $('t-slider-max').value = '5';
+      $('t-slider-type').value = 'penalty';
       $('t-timer-ref').value = 'start';
+      $('t-timer-cond').value = 'overtime';
       $('t-timer-safe').value = '10';
       $('t-timer-rate').value = '1';
+      $('t-timer-reward').value = '0';
       setTaskFormMode('preset');
       document.querySelectorAll('#t-weekdays .wday-btn').forEach(b => {
         b.classList.toggle('active', ['1','2','3','4','5'].includes(b.dataset.day));
@@ -2599,11 +2861,15 @@
         id, studentId: state.currentStudentId, title, mode: taskFormMode,
         penaltyPartial: Number($('t-partial').value) || 0,
         penaltyMissed: Number($('t-missed').value) || 0,
+        rewardDone: Number($('t-reward-done').value) || 0,
         useSlider: $('t-use-slider').checked,
         sliderMax: Math.max(1, Number($('t-slider-max').value) || 5),
+        sliderType: $('t-slider-type').value,
         timerRef: $('t-timer-ref').value,
+        timerCond: $('t-timer-cond').value,
         timerSafe: Number($('t-timer-safe').value) || 0,
-        timerRate: Number($('t-timer-rate').value) || 1,
+        timerRate: Number($('t-timer-rate').value) || 0,
+        timerReward: Number($('t-timer-reward').value) || 0,
         days, order
       });
       resetTaskForm(); renderAll(); showToast('已儲存固定事項');
@@ -2625,29 +2891,35 @@
     function renderManageTasks() {
       const stu = getCurStudent();
       $('manage-tasks-owner').textContent = stu ? `${stu.name} · 事項排序` : '事項';
+      $('toggle-bulk-btn').classList.toggle('active', state.bulkMode);
+      $('bulk-bar').classList.toggle('open', state.bulkMode);
+      $('bulk-delete-btn').textContent = `刪除所選 (${state.bulkSelected.size})`;
+
       const wrap = $('manage-task-list');
-      let list = getTasks();
-
-      if (state.manageFilterDays.size > 0) {
-        list = list.filter(t => (t.days || []).some(d => state.manageFilterDays.has(d)));
-      }
-      if (state.manageSearch) {
-        list = list.filter(t => t.title.toLowerCase().includes(state.manageSearch));
-      }
-
+      const list = getFilteredManageTasks();
       wrap.innerHTML = '';
       if (list.length === 0) { wrap.innerHTML = `<div class="empty-msg">無符合事項</div>`; return; }
       const dayLbls = ['日','一','二','三','四','五','六'];
       list.forEach((t, i) => {
         const daysStr = (t.days || []).map(d => dayLbls[d]).join('') || '無';
         let sub = '';
-        if (t.mode === 'free') sub = `自由賞罰 · ${daysStr}`;
-        else if (t.mode === 'timer') sub = `${t.timerRef === 'end' ? '訖' : '起'}計時(安全${t.timerSafe}分/${fmtNum(t.timerRate)}豆) · ${daysStr}`;
-        else sub = `${t.useSlider ? `拉把(基準${fmtNum(t.penaltyMissed)})` : `未完-${fmtNum(t.penaltyPartial)} / 沒做-${fmtNum(t.penaltyMissed)}`} · ${daysStr}`;
+        if (t.mode === 'free') {
+          sub = `自由賞罰${Number(t.rewardDone) > 0 ? ` · 完成+${fmtNum(t.rewardDone)}` : ''} · ${daysStr}`;
+        } else if (t.mode === 'timer') {
+          const cLbl = t.timerCond === 'early' ? '提早賞' : t.timerCond === 'both' ? '內賞外罰' : '逾時罰';
+          sub = `${t.timerRef === 'end' ? '訖' : '起'} · ${cLbl}(${t.timerSafe}分/${fmtNum(t.timerRate)}豆${Number(t.timerReward) > 0 ? `/達標+${fmtNum(t.timerReward)}` : ''}) · ${daysStr}`;
+        } else {
+          const rewStr = Number(t.rewardDone) > 0 ? ` / 完成+${fmtNum(t.rewardDone)}` : '';
+          sub = `${t.useSlider ? `拉把${t.sliderType === 'reward' ? '(賞)' : '(罰)'}` : `未完-${fmtNum(t.penaltyPartial)} / 沒做-${fmtNum(t.penaltyMissed)}`}${rewStr} · ${daysStr}`;
+        }
 
         const row = document.createElement('div');
         row.className = 'manage-row';
+        const chkHtml = state.bulkMode
+          ? `<input type="checkbox" data-act="chk" ${state.bulkSelected.has(t.id) ? 'checked' : ''} style="margin-right:8px;transform:scale(1.15);" />` : '';
+
         row.innerHTML = `
+          ${chkHtml}
           <div style="min-width:0;flex:1;">
             <div style="font-size:14px;font-weight:700;">${esc(t.title)}</div>
             <div style="font-size:11px;color:var(--muted);font-family:var(--font-mono);margin-top:2px;">${sub}</div>
@@ -2659,6 +2931,13 @@
             <button class="icon-btn" data-act="del" style="color:var(--coral);">×</button>
           </div>
         `;
+        if (state.bulkMode) {
+          row.querySelector('[data-act="chk"]').onchange = (e) => {
+            if (e.target.checked) state.bulkSelected.add(t.id);
+            else state.bulkSelected.delete(t.id);
+            $('bulk-delete-btn').textContent = `刪除所選 (${state.bulkSelected.size})`;
+          };
+        }
         row.querySelector('[data-act="up"]').onclick = () => moveTaskFiltered(t.id, -1, list);
         row.querySelector('[data-act="down"]').onclick = () => moveTaskFiltered(t.id, 1, list);
         row.querySelector('[data-act="edit"]').onclick = () => {
@@ -2668,11 +2947,15 @@
           $('t-title').value = t.title;
           $('t-partial').value = t.penaltyPartial ?? 1;
           $('t-missed').value = t.penaltyMissed ?? 1;
+          $('t-reward-done').value = t.rewardDone ?? 0;
           $('t-use-slider').checked = !!t.useSlider;
           $('t-slider-max').value = t.sliderMax ?? 5;
+          $('t-slider-type').value = t.sliderType || 'penalty';
           $('t-timer-ref').value = t.timerRef || 'start';
+          $('t-timer-cond').value = t.timerCond || 'overtime';
           $('t-timer-safe').value = t.timerSafe ?? 10;
           $('t-timer-rate').value = t.timerRate ?? 1;
+          $('t-timer-reward').value = t.timerReward ?? 0;
           setTaskFormMode(t.mode || 'preset');
           document.querySelectorAll('#t-weekdays .wday-btn').forEach(b => {
             b.classList.toggle('active', (t.days || []).includes(Number(b.dataset.day)));
@@ -2684,7 +2967,7 @@
       });
     }
 
-    $('pbtn-timer-ref').onchange = (e) => { $('pbtn-timer-opts').style.display = e.target.value ? 'flex' : 'none'; };
+    $('pbtn-timer-ref').onchange = (e) => { $('pbtn-timer-opts').style.display = e.target.value ? 'grid' : 'none'; };
 
     $('add-pbtn-btn').onclick = () => {
       const title = $('pbtn-title').value.trim();
@@ -2694,8 +2977,10 @@
       const id = 'pbtn_' + uid();
       upsertRecord(id, 'preset_btn', {
         id, title, type, timerRef,
+        timerCond: $('pbtn-cond').value || 'overtime',
         timerSafe: Number($('pbtn-safe').value) || 0,
-        timerRate: Number($('pbtn-rate').value) || 1,
+        timerRate: Number($('pbtn-rate').value) || 0,
+        timerReward: Number($('pbtn-rew').value) || 0,
         order: getPresetBtns().length
       });
       $('pbtn-title').value = '';
@@ -2710,7 +2995,8 @@
       if (list.length === 0) { wrap.innerHTML = `<div class="empty-msg">尚無常設按鈕</div>`; return; }
       const typeMap = { penalty: '罰', reward: '賞', both: '通用' };
       list.forEach(b => {
-        const timerTxt = b.timerRef ? `${b.timerRef === 'end' ? '訖' : '起'}後>${b.timerSafe}分(${fmtNum(b.timerRate)}豆/分)` : '';
+        const cLbl = b.timerCond === 'early' ? '提早賞' : b.timerCond === 'both' ? '內賞外罰' : '逾時罰';
+        const timerTxt = b.timerRef ? `${b.timerRef === 'end' ? '訖' : '起'} · ${cLbl}(${b.timerSafe}分/${fmtNum(b.timerRate)}豆)` : '';
         const row = document.createElement('div');
         row.className = 'manage-row';
         row.innerHTML = `
@@ -2729,8 +3015,8 @@
     }
 
     $('save-pack-btn').onclick = () => {
-      const items = getTasks().map(({ title, mode, penaltyPartial, penaltyMissed, useSlider, sliderMax, timerRef, timerSafe, timerRate, days }) => ({
-        title, mode, penaltyPartial, penaltyMissed, useSlider, sliderMax, timerRef, timerSafe, timerRate, days
+      const items = getTasks().map(({ title, mode, penaltyPartial, penaltyMissed, rewardDone, useSlider, sliderMax, sliderType, timerRef, timerCond, timerSafe, timerRate, timerReward, days }) => ({
+        title, mode, penaltyPartial, penaltyMissed, rewardDone, useSlider, sliderMax, sliderType, timerRef, timerCond, timerSafe, timerRate, timerReward, days
       }));
       if (items.length === 0) return showToast('目前無事項');
       const stu = getCurStudent();
@@ -2760,8 +3046,8 @@
     }
 
     $('open-apply-modal').onclick = () => {
-      const items = getTasks().map(({ title, mode, penaltyPartial, penaltyMissed, useSlider, sliderMax, timerRef, timerSafe, timerRate, days }) => ({
-        title, mode, penaltyPartial, penaltyMissed, useSlider, sliderMax, timerRef, timerSafe, timerRate, days
+      const items = getTasks().map(({ title, mode, penaltyPartial, penaltyMissed, rewardDone, useSlider, sliderMax, sliderType, timerRef, timerCond, timerSafe, timerRate, timerReward, days }) => ({
+        title, mode, penaltyPartial, penaltyMissed, rewardDone, useSlider, sliderMax, sliderType, timerRef, timerCond, timerSafe, timerRate, timerReward, days
       }));
       if (items.length === 0) return showToast('目前無事項');
       openApplyModal(items);
@@ -2772,26 +3058,24 @@
       const targets = [...document.querySelectorAll('#apply-student-checks input:checked')].map(i => i.value);
       if (targets.length === 0 || !state.applySourceItems) return;
       const batch = [];
+      let added = 0, skipped = 0;
       targets.forEach(sid => {
-        const baseOrder = getTasks(sid).length;
+        const existingTitles = new Set(getTasks(sid).map(t => t.title.trim()));
+        let baseOrder = getTasks(sid).length;
         state.applySourceItems.forEach((item, idx) => {
-          const id = 'task_' + uid() + '_' + idx;
+          if (existingTitles.has(item.title.trim())) { skipped++; return; }
+          const id = 'task_' + uid() + '_' + idx + '_' + Math.random().toString(36).slice(2, 4);
           batch.push({
             id, kind: 'task',
-            data: {
-              id, studentId: sid, title: item.title, mode: item.mode,
-              penaltyPartial: item.penaltyPartial, penaltyMissed: item.penaltyMissed,
-              useSlider: !!item.useSlider, sliderMax: item.sliderMax || 5,
-              timerRef: item.timerRef || 'start', timerSafe: item.timerSafe ?? 10, timerRate: item.timerRate ?? 1,
-              days: item.days, order: baseOrder + idx
-            }
+            data: { ...JSON.parse(JSON.stringify(item)), id, studentId: sid, order: baseOrder++ }
           });
+          added++;
         });
       });
-      batchUpsert(batch);
+      if (batch.length > 0) batchUpsert(batch);
       $('apply-modal').classList.remove('open');
       renderAll();
-      showToast(`已套用至 ${targets.length} 位學員`);
+      showToast(`已追加 ${added} 項${skipped > 0 ? `，略過重複 ${skipped} 項` : ''}`);
     };
 
     function renderManagePacks() {
@@ -2818,7 +3102,7 @@
       });
     }
 
-    // ==================== STUDENTS, SCHEDULE & COPY FULL SETUP ====================
+    // ==================== STUDENTS, SCHEDULE & COPY WITH DEDUPLICATION ====================
     $('sched-weekdays').addEventListener('click', (e) => {
       const btn = e.target.closest('[data-sday]');
       if (btn) { hopEl(btn); btn.classList.toggle('active'); }
@@ -2907,14 +3191,13 @@
       if (grid.children.length === 0) grid.innerHTML = `<div style="color:var(--muted);font-size:12px;">尚未設定固定排班</div>`;
     }
 
-    // 複製學員整套設定 Modal (不含賞罰紀錄)
     function setCopyTaskMode(mode) {
       state.copyTaskMode = mode;
+      $('copy-mode-dedupe').className = mode === 'dedupe' ? 'active-accent' : '';
       $('copy-mode-replace').className = mode === 'replace' ? 'active-accent' : '';
-      $('copy-mode-append').className = mode === 'append' ? 'active-accent' : '';
     }
+    $('copy-mode-dedupe').onclick = () => setCopyTaskMode('dedupe');
     $('copy-mode-replace').onclick = () => setCopyTaskMode('replace');
-    $('copy-mode-append').onclick = () => setCopyTaskMode('append');
 
     $('copy-opt-tasks').onchange = (e) => {
       $('copy-task-mode-switch').style.display = e.target.checked ? 'flex' : 'none';
@@ -2928,7 +3211,7 @@
       $('copy-opt-tasks').checked = true;
       $('copy-opt-sched').checked = true;
       $('copy-task-mode-switch').style.display = 'flex';
-      setCopyTaskMode('replace');
+      setCopyTaskMode('dedupe');
       $('copy-new-stu-name').value = '';
 
       const wrap = $('copy-target-checks');
@@ -2970,8 +3253,7 @@
       if (newName) {
         const newId = 'stu_' + uid();
         const newStu = {
-          id: newId,
-          name: newName,
+          id: newId, name: newName,
           color: PALETTE[allStudents.length % PALETTE.length].hex,
           order: allStudents.length,
           weeklySchedule: copySched ? JSON.parse(JSON.stringify(srcStu.weeklySchedule || {})) : {},
@@ -2986,23 +3268,31 @@
       if (targetIds.length === 0) return showToast('請選擇目標學員或輸入新學員姓名');
 
       const srcTasks = getTasks(srcStu.id);
+      let addedCount = 0;
+      let skippedCount = 0;
 
       targetIds.forEach(tid => {
         const existingStu = allStudents.find(s => s.id === tid);
         if (existingStu && copySched) {
-          batch.push({
-            id: existingStu.id,
-            kind: 'student',
-            data: {
-              ...existingStu,
-              weeklySchedule: JSON.parse(JSON.stringify(srcStu.weeklySchedule || {}))
-            }
-          });
+          const srcWs = srcStu.weeklySchedule || {};
+          const curWs = existingStu.weeklySchedule || {};
+          let nextWs = {};
+          if (state.copyTaskMode === 'dedupe') {
+            nextWs = { ...JSON.parse(JSON.stringify(curWs)) };
+            Object.keys(srcWs).forEach(d => {
+              if (!nextWs[d]) nextWs[d] = JSON.parse(JSON.stringify(srcWs[d]));
+            });
+          } else {
+            nextWs = JSON.parse(JSON.stringify(srcWs));
+          }
+          batch.push({ id: existingStu.id, kind: 'student', data: { ...existingStu, weeklySchedule: nextWs } });
         }
 
         if (copyTasks) {
           const curTargetTasks = getTasks(tid);
+          const existingTitles = new Set(curTargetTasks.map(t => t.title.trim()));
           let baseOrder = 0;
+
           if (state.copyTaskMode === 'replace') {
             curTargetTasks.forEach(t => batch.push({ id: t.id, kind: 'task', deleted: true }));
           } else {
@@ -3010,6 +3300,10 @@
           }
 
           srcTasks.forEach((item, idx) => {
+            if (state.copyTaskMode === 'dedupe' && existingTitles.has(item.title.trim())) {
+              skippedCount++;
+              return;
+            }
             const newTaskId = 'task_' + uid() + '_' + idx + '_' + Math.random().toString(36).slice(2, 4);
             batch.push({
               id: newTaskId,
@@ -3018,17 +3312,18 @@
                 ...JSON.parse(JSON.stringify(item)),
                 id: newTaskId,
                 studentId: tid,
-                order: baseOrder + idx
+                order: baseOrder++
               }
             });
+            addedCount++;
           });
         }
       });
 
-      batchUpsert(batch);
+      if (batch.length > 0) batchUpsert(batch);
       $('copy-student-modal').classList.remove('open');
       renderAll();
-      showToast(`已複製設定給 ${targetIds.length} 位學員`);
+      showToast(`已複製：新增 ${addedCount} 項${skippedCount > 0 ? `，略過重複 ${skippedCount} 項` : ''}`);
     };
 
     function renderSwatches() {
@@ -3184,8 +3479,11 @@
       if (!start || !end) return;
 
       const totals = calcTotals(logs);
+      const stu = scope === '__current__' ? getCurStudent() : null;
+
       $('range-period-label').textContent = `${fmtDateW(start)} ~ ${fmtDateW(end)}`;
       $('range-total-display').textContent = totals.headline;
+      $('range-total-display').style.color = totals.diff > 0 ? (stu ? stu.color : 'var(--lime)') : 'var(--text)';
       $('range-sub-display').textContent = totals.npText;
 
       const byDay = {};
@@ -3228,7 +3526,7 @@
               <span style="width:10px;height:10px;border-radius:50%;background:${s.color};"></span>
               <span style="font-weight:700;">${esc(s.name)}</span>
             </div>
-            <div style="font-family:var(--font-mono);font-size:14px;font-weight:700;">
+            <div style="font-family:var(--font-mono);font-size:14px;font-weight:700;color:${st.diff > 0 ? s.color : 'var(--text)'};">
               ${st.headline} <span style="color:var(--muted);font-size:11px;">(${st.npText})</span>
             </div>
           `;
@@ -3289,6 +3587,9 @@
 
     function renderExportCard({ mode, titleName, accent, dateText, logs, tasks = [], statuses = {}, punch = null, start = null, end = null, scope = '__current__' }) {
       const totals = calcTotals(logs);
+      const isWin = totals.diff > 0;
+      const winColor = getDeepColor(accent);
+
       const canvas = $('export-canvas');
       const W = 800;
 
@@ -3325,20 +3626,29 @@
         ctx.fillText(`起 ${punch.startTime ? fmtHM(punch.startTime) : '--:--'}   訖 ${punch.endTime ? fmtHM(punch.endTime) : '--:--'}`, 72, 198);
       }
 
+      if (isWin) {
+        roundRect(ctx, W - 266, 62, 198, 156, 22);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.44)';
+        ctx.fill();
+        ctx.strokeStyle = winColor;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+
       ctx.textAlign = 'right';
       ctx.font = '900 18px "Noto Sans TC", sans-serif';
-      ctx.fillStyle = 'rgba(18,18,21,0.78)';
-      ctx.fillText(totals.verb, W - 74, 94);
+      ctx.fillStyle = isWin ? winColor : 'rgba(18,18,21,0.78)';
+      ctx.fillText(totals.verb, W - 82, 94);
 
-      ctx.fillStyle = '#121215';
+      ctx.fillStyle = isWin ? winColor : '#121215';
       ctx.font = '800 60px "JetBrains Mono", monospace';
-      ctx.fillText(fmtNum(totals.absNet), W - 116, 156);
+      ctx.fillText(fmtNum(totals.absNet), W - 122, 156);
       ctx.font = '900 28px "Noto Sans TC", sans-serif';
-      ctx.fillText('豆', W - 74, 154);
+      ctx.fillText('豆', W - 82, 154);
 
       ctx.font = '700 18px "JetBrains Mono", monospace';
-      ctx.fillStyle = 'rgba(18,18,21,0.8)';
-      ctx.fillText(totals.npText, W - 74, 196);
+      ctx.fillStyle = isWin ? winColor : 'rgba(18,18,21,0.8)';
+      ctx.fillText(totals.npText, W - 82, 196);
       ctx.textAlign = 'left';
 
       let curY = 46 + heroH + 24;
@@ -3404,7 +3714,7 @@
             ctx.fillText(s.name.slice(0, 7), x + 32, y + 25);
 
             ctx.textAlign = 'right';
-            ctx.fillStyle = st.diff > 0 ? '#E2F3A6' : '#E8835C';
+            ctx.fillStyle = st.diff > 0 ? s.color : '#E8835C';
             ctx.font = '700 14px "JetBrains Mono", monospace';
             ctx.fillText(`${st.headline} (${st.npText})`, x + colW - 12, y + 25);
             ctx.textAlign = 'left';
