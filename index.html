@@ -48,24 +48,13 @@
       overflow-x: hidden;
     }
 
-    button, input, select {
-      font-family: inherit;
-      color: inherit;
-      outline: none;
-    }
-
-    button {
-      cursor: pointer;
-      border: none;
-      background: none;
-      user-select: none;
-    }
+    button, input, select { font-family: inherit; color: inherit; outline: none; }
+    button { cursor: pointer; border: none; background: none; user-select: none; }
 
     ::-webkit-scrollbar { width: 5px; height: 5px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: #323238; border-radius: 99px; }
 
-    /* Floating Notch & Hop Animations (Req 10) */
     @keyframes notchHop {
       0% { transform: translateY(0) scale(1); }
       35% { transform: translateY(-5px) scale(1.06); }
@@ -77,9 +66,7 @@
       65% { opacity: 1; transform: translateY(-3px) scale(1.015); }
       100% { opacity: 1; transform: translateY(0) scale(1); }
     }
-    .hop {
-      animation: notchHop 0.34s var(--spring);
-    }
+    .hop { animation: notchHop 0.34s var(--spring); }
 
     .app {
       max-width: 1180px;
@@ -105,12 +92,7 @@
       gap: 8px;
       cursor: pointer;
     }
-    .sync-dot {
-      width: 8px; height: 8px;
-      border-radius: 50%;
-      background: var(--muted);
-      transition: background 0.3s, box-shadow 0.3s;
-    }
+    .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); transition: 0.3s; }
     .sync-dot.online { background: var(--lime); box-shadow: 0 0 8px rgba(226, 243, 166, 0.45); }
     .sync-dot.syncing { background: var(--butter); }
     .sync-dot.offline { background: var(--coral); }
@@ -203,18 +185,13 @@
       background: var(--accent);
       color: var(--ink);
       border-radius: 24px;
-      padding: 18px 20px;
+      padding: 18px 20px 14px;
       display: flex;
       flex-direction: column;
       gap: 10px;
       transition: background 0.25s ease;
     }
-    .hero-main-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
+    .hero-main-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
     .hero-left { min-width: 0; flex: 1; }
     .hero-meta { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; flex-wrap: wrap; }
     .hero-tag {
@@ -242,6 +219,40 @@
       text-overflow: ellipsis;
     }
 
+    /* 起訖打卡 Bar (Req 1) */
+    .punch-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding-top: 4px;
+    }
+    .punch-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 14px;
+      background: rgba(18, 18, 21, 0.08);
+      border: 1px solid rgba(18, 18, 21, 0.2);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 800;
+      transition: transform 0.24s var(--spring), background 0.15s;
+    }
+    .punch-btn:active { transform: translateY(-2px) scale(0.96); }
+    .punch-btn.punched {
+      background: var(--ink);
+      color: #F2F2F5;
+      border-color: var(--ink);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.22);
+    }
+    .punch-time {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
     .hero-period-bar {
       display: none;
       flex-wrap: wrap;
@@ -250,10 +261,7 @@
       padding-top: 8px;
       border-top: 1px solid rgba(18,18,21,0.14);
     }
-    .hero-period-bar.open {
-      display: flex;
-      animation: floatNotchPop 0.26s var(--spring);
-    }
+    .hero-period-bar.open { display: flex; animation: floatNotchPop 0.26s var(--spring); }
     .hp-btn {
       padding: 4px 10px;
       border-radius: 999px;
@@ -284,13 +292,7 @@
     }
     .hero-total-btn:hover { transform: translateY(-2px); }
     .hero-total-btn:active { transform: translateY(1px) scale(0.95); background: rgba(18, 18, 21, 0.18); }
-    .hero-verb {
-      font-size: 11px;
-      font-weight: 900;
-      letter-spacing: 0.06em;
-      opacity: 0.8;
-      margin-bottom: 1px;
-    }
+    .hero-verb { font-size: 11px; font-weight: 900; letter-spacing: 0.06em; opacity: 0.8; margin-bottom: 1px; }
     .hero-total-num {
       font-family: var(--font-mono);
       font-size: 30px;
@@ -323,21 +325,8 @@
       padding: 16px;
       position: relative;
     }
-    .card-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 12px;
-    }
-    .card-title {
-      font-size: 13px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      color: var(--muted);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
+    .card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .card-title { font-size: 13px; font-weight: 700; letter-spacing: 0.04em; color: var(--muted); display: flex; align-items: center; gap: 8px; }
     .mono-badge {
       font-family: var(--font-mono);
       font-size: 11px;
@@ -350,10 +339,8 @@
     }
     .mono-badge:active { transform: translateY(-2px); }
 
-    /* Numpad & Floating Wheel (Req 3, 5, 6, 9, 10) */
+    /* Numpad & Floating Wheel */
     .numpad-panel { display: flex; flex-direction: column; gap: 10px; position: relative; }
-
-    /* Floating Wheel Notch Overlay */
     .floating-wheel {
       display: none;
       position: relative;
@@ -364,28 +351,9 @@
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
       z-index: 20;
     }
-    .floating-wheel.open {
-      display: block;
-      animation: floatNotchPop 0.28s var(--spring);
-    }
-    .wheel-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 7px;
-      padding: 0 2px;
-      font-size: 11px;
-      color: var(--muted);
-      font-weight: 700;
-    }
-    .wheel-track {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      scroll-snap-type: x proximity;
-      padding: 4px 2px 6px;
-      scrollbar-width: none;
-    }
+    .floating-wheel.open { display: block; animation: floatNotchPop 0.28s var(--spring); }
+    .wheel-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 7px; padding: 0 2px; font-size: 11px; color: var(--muted); font-weight: 700; }
+    .wheel-track { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x proximity; padding: 4px 2px 6px; scrollbar-width: none; }
     .wheel-track::-webkit-scrollbar { display: none; }
     .wheel-pill {
       flex: 0 0 auto;
@@ -397,6 +365,9 @@
       font-size: 13px;
       font-weight: 700;
       color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 5px;
       transition: transform 0.25s var(--spring), background 0.15s, border-color 0.15s;
     }
     .wheel-pill:active { transform: translateY(-3px) scale(1.04); }
@@ -407,36 +378,27 @@
       transform: translateY(-2px);
       box-shadow: 0 4px 12px rgba(0,0,0,0.4);
     }
+    .wheel-pill .timer-tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      padding: 1px 5px;
+      border-radius: 99px;
+      background: rgba(255,255,255,0.12);
+    }
 
     .pad-top-row { display: flex; align-items: center; gap: 8px; }
-    .mode-switch {
-      display: flex;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 3px;
-      flex-shrink: 0;
-    }
+    .mode-switch { display: flex; background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; padding: 3px; flex-shrink: 0; }
     .mode-switch button {
-      padding: 8px 13px;
+      padding: 8px 12px;
       border-radius: 11px;
       font-size: 13px;
       font-weight: 700;
       color: var(--muted);
       transition: transform 0.26s var(--spring), background 0.15s, color 0.15s;
     }
-    .mode-switch button.active-penalty {
-      background: var(--coral);
-      color: var(--ink);
-      transform: translateY(-1px);
-      box-shadow: 0 3px 10px rgba(232, 131, 92, 0.28);
-    }
-    .mode-switch button.active-reward {
-      background: var(--lime);
-      color: var(--ink);
-      transform: translateY(-1px);
-      box-shadow: 0 3px 10px rgba(226, 243, 166, 0.28);
-    }
+    .mode-switch button.active-penalty { background: var(--coral); color: var(--ink); transform: translateY(-1px); box-shadow: 0 3px 10px rgba(232, 131, 92, 0.28); }
+    .mode-switch button.active-reward { background: var(--lime); color: var(--ink); transform: translateY(-1px); box-shadow: 0 3px 10px rgba(226, 243, 166, 0.28); }
+    .mode-switch button.active-accent { background: var(--accent); color: var(--ink); transform: translateY(-1px); }
 
     .pad-display {
       flex: 1;
@@ -463,29 +425,12 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .pad-reason-pill.empty {
-      color: var(--muted);
-      background: transparent;
-      border-color: transparent;
-      padding-left: 0;
-    }
-    .pad-value {
-      font-family: var(--font-mono);
-      font-size: 26px;
-      font-weight: 800;
-      display: flex;
-      align-items: baseline;
-      gap: 4px;
-    }
+    .pad-reason-pill.empty { color: var(--muted); background: transparent; border-color: transparent; padding-left: 0; }
+    .pad-value { font-family: var(--font-mono); font-size: 26px; font-weight: 800; display: flex; align-items: baseline; gap: 4px; }
     .pad-value.placeholder { color: var(--surface-3); }
     .pad-value .unit { font-family: var(--font-sans); font-size: 14px; font-weight: 700; color: var(--muted); }
 
-    /* Optional Item & Note Row (Req 3 & 5) */
-    .pad-extras {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 7px;
-    }
+    .pad-extras { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
     .mini-input {
       background: var(--bg);
       border: 1px solid var(--border);
@@ -526,51 +471,30 @@
       display: grid;
       place-items: center;
       position: relative;
-      transition: transform 0.22s var(--spring), background 0.15s, box-shadow 0.2s;
+      transition: transform 0.22s var(--spring), background 0.15s;
     }
     .kbtn:hover { transform: translateY(-1px); }
     .kbtn:active { transform: translateY(1px) scale(0.93); background: var(--surface-3); }
     .kbtn.hot-key { background: var(--butter); color: var(--ink); border-color: var(--butter); }
     .kbtn.hot-key::after {
-      content: '';
-      position: absolute;
-      top: 6px; right: 6px;
-      width: 5px; height: 5px;
-      border-radius: 50%;
-      background: var(--ink);
-      opacity: 0.55;
+      content: ''; position: absolute; top: 6px; right: 6px;
+      width: 5px; height: 5px; border-radius: 50%; background: var(--ink); opacity: 0.55;
     }
     .kbtn.fn { font-family: var(--font-sans); font-size: 14px; font-weight: 700; color: var(--muted); background: var(--bg); }
     .kbtn.submit {
-      grid-row: span 2;
-      height: auto;
-      background: var(--accent);
-      color: var(--ink);
-      border-color: transparent;
-      font-family: var(--font-sans);
-      font-size: 16px;
-      font-weight: 900;
+      grid-row: span 2; height: auto;
+      background: var(--accent); color: var(--ink); border-color: transparent;
+      font-family: var(--font-sans); font-size: 16px; font-weight: 900;
       box-shadow: 0 4px 14px rgba(0,0,0,0.3);
     }
     .kbtn.submit.reward-mode { background: var(--lime); }
 
-    /* Fixed Tasks & Slider (Req 4) */
+    /* Fixed Tasks */
     .task-list { display: flex; flex-direction: column; }
-    .task-row {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      padding: 11px 2px;
-      border-bottom: 1px solid var(--border);
-    }
+    .task-row { display: flex; flex-direction: column; gap: 8px; padding: 11px 2px; border-bottom: 1px solid var(--border); }
     .task-row:last-child { border-bottom: none; padding-bottom: 2px; }
     .task-row:first-child { padding-top: 2px; }
-    .task-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
+    .task-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .task-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; cursor: pointer; }
     .task-check {
       width: 28px; height: 28px;
@@ -586,8 +510,10 @@
     .task-check.done { background: var(--lime); border-color: var(--lime); color: var(--ink); }
     .task-check.partial { background: rgba(245, 235, 145, 0.18); border-color: var(--butter); color: var(--butter); }
     .task-check.missed { background: rgba(232, 131, 92, 0.18); border-color: var(--coral); color: var(--coral); }
+    .task-title-box { min-width: 0; flex: 1; }
     .task-name { font-size: 15px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .task-name.done { color: var(--muted); text-decoration: line-through; }
+    .task-sub-meta { font-family: var(--font-mono); font-size: 11px; color: var(--muted); margin-top: 1px; }
     .task-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 
     .tbtn {
@@ -608,9 +534,9 @@
     .tbtn.missed.active { background: var(--coral); color: var(--ink); }
     .tbtn.free-p { color: var(--coral); border-color: rgba(232, 131, 92, 0.35); }
     .tbtn.free-r { color: var(--lime); border-color: rgba(226, 243, 166, 0.35); }
+    .tbtn.timer-pill { color: var(--sky); border-color: rgba(164, 199, 212, 0.35); }
     .tbtn.selected-target { background: var(--accent); color: var(--ink); border-color: var(--accent); }
 
-    /* Slider Lever Row (Req 4) */
     .slider-bar {
       display: flex;
       align-items: center;
@@ -621,36 +547,19 @@
       border-radius: 12px;
     }
     .unit-slider {
-      flex: 1;
-      -webkit-appearance: none;
-      appearance: none;
-      height: 6px;
-      border-radius: 99px;
-      background: var(--surface-3);
+      flex: 1; -webkit-appearance: none; appearance: none;
+      height: 6px; border-radius: 99px; background: var(--surface-3);
     }
     .unit-slider::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 20px; height: 20px;
-      border-radius: 50%;
-      background: var(--coral);
-      border: 2px solid var(--ink);
-      cursor: pointer;
+      -webkit-appearance: none; appearance: none;
+      width: 20px; height: 20px; border-radius: 50%;
+      background: var(--coral); border: 2px solid var(--ink); cursor: pointer;
       box-shadow: 0 2px 8px rgba(0,0,0,0.45);
-      transition: transform 0.15s var(--spring);
     }
-    .unit-slider::-webkit-slider-thumb:active { transform: scale(1.18); }
 
     /* Logs */
     .log-list { display: flex; flex-direction: column; max-height: 360px; overflow-y: auto; }
-    .log-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 9px 2px;
-      border-bottom: 1px solid var(--border);
-    }
+    .log-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 2px; border-bottom: 1px solid var(--border); }
     .log-row:last-child { border-bottom: none; }
     .log-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; cursor: pointer; }
     .log-time { font-family: var(--font-mono); font-size: 11px; color: var(--muted); flex-shrink: 0; }
@@ -668,103 +577,55 @@
     .view.active { display: block; }
 
     .form-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
-    .input-field {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 14px;
-      width: 100%;
-    }
+    .input-field { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; font-size: 14px; width: 100%; }
     .input-field:focus { border-color: var(--accent); }
 
     .weekday-row { display: flex; gap: 6px; flex-wrap: wrap; }
     .wday-btn {
-      width: 34px; height: 34px;
-      border-radius: 50%;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
+      width: 34px; height: 34px; border-radius: 50%;
+      background: var(--surface-2); border: 1px solid var(--border);
       font-size: 12px; font-weight: 700; color: var(--muted);
       transition: transform 0.2s var(--spring);
     }
     .wday-btn.active { background: var(--accent); color: var(--ink); border-color: var(--accent); transform: translateY(-2px); }
 
     .check-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 12px;
-      border-radius: 12px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      font-size: 13px;
-      cursor: pointer;
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 8px 12px; border-radius: 12px;
+      background: var(--bg); border: 1px solid var(--border); font-size: 13px; cursor: pointer;
     }
 
     .btn-primary {
-      background: var(--accent);
-      color: var(--ink);
-      font-weight: 900;
-      font-size: 14px;
-      padding: 11px 18px;
-      border-radius: 14px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
+      background: var(--accent); color: var(--ink); font-weight: 900; font-size: 14px;
+      padding: 11px 18px; border-radius: 14px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
       transition: transform 0.22s var(--spring);
     }
     .btn-primary:active { transform: translateY(-2px) scale(0.96); }
 
     .btn-ghost {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-      font-weight: 700;
-      font-size: 13px;
-      padding: 9px 14px;
-      border-radius: 12px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+      font-weight: 700; font-size: 13px; padding: 9px 14px; border-radius: 12px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
       transition: transform 0.2s var(--spring);
     }
     .btn-ghost:active { transform: translateY(-2px); background: var(--surface-3); }
 
-    .manage-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 11px 0;
-      border-bottom: 1px solid var(--border);
-    }
+    .manage-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 0; border-bottom: 1px solid var(--border); }
     .manage-row:last-child { border-bottom: none; }
 
     .icon-btn {
-      width: 30px; height: 30px;
-      border-radius: 10px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      display: grid;
-      place-items: center;
-      font-size: 13px;
+      width: 30px; height: 30px; border-radius: 10px;
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--muted);
+      display: grid; place-items: center; font-size: 13px;
       transition: transform 0.2s var(--spring);
     }
     .icon-btn:active { transform: translateY(-2px); background: var(--surface-3); color: var(--text); }
 
-    /* Stats */
     .range-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .range-controls input[type="date"] {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 8px 10px;
-      font-family: var(--font-mono);
-      font-size: 13px;
-      color-scheme: dark;
+      background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
+      padding: 8px 10px; font-family: var(--font-mono); font-size: 13px; color-scheme: dark;
     }
 
     .chart-box { background: var(--surface-2); border-radius: 18px; padding: 16px; margin-top: 12px; }
@@ -778,106 +639,53 @@
     .swatch { width: 28px; height: 28px; border-radius: 50%; border: 2px solid transparent; transition: transform 0.2s var(--spring); }
     .swatch.active { border-color: #fff; transform: scale(1.14); }
 
-    /* Mobile Bottom Nav with Floating Notch */
     .bottom-nav {
-      position: fixed;
-      left: 0; right: 0; bottom: 0;
+      position: fixed; left: 0; right: 0; bottom: 0;
       background: rgba(20, 20, 23, 0.94);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
       border-top: 1px solid var(--border);
       padding: 8px 18px calc(8px + var(--safe-bottom));
-      display: flex;
-      align-items: center;
-      justify-content: space-around;
-      z-index: 50;
+      display: flex; align-items: center; justify-content: space-around; z-index: 50;
     }
     .bnav-btn {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-      color: var(--muted);
-      font-size: 10px;
-      font-weight: 500;
-      padding: 4px 10px;
-      position: relative;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      color: var(--muted); font-size: 10px; font-weight: 500; padding: 4px 10px; position: relative;
       transition: transform 0.28s var(--spring), color 0.15s;
     }
     .bnav-btn.active { color: var(--text); transform: translateY(-3px); }
     .bnav-btn.active::before {
-      content: '';
-      position: absolute;
-      top: -8px;
-      width: 22px;
-      height: 3px;
-      border-radius: 99px;
-      background: var(--accent);
-      animation: floatNotchPop 0.3s var(--spring);
+      content: ''; position: absolute; top: -8px; width: 22px; height: 3px;
+      border-radius: 99px; background: var(--accent); animation: floatNotchPop 0.3s var(--spring);
     }
     .bnav-btn svg { width: 21px; height: 21px; stroke-width: 1.8; }
 
     .bnav-center {
-      width: 50px; height: 50px;
-      border-radius: 50%;
-      background: var(--surface-2);
-      border: 1px solid #3A3A42;
-      color: var(--text);
-      display: grid;
-      place-items: center;
-      margin-top: -24px;
+      width: 50px; height: 50px; border-radius: 50%;
+      background: var(--surface-2); border: 1px solid #3A3A42; color: var(--text);
+      display: grid; place-items: center; margin-top: -24px;
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
       transition: transform 0.28s var(--spring), background 0.15s;
     }
     .bnav-center:active { transform: translateY(-5px) scale(0.92); background: var(--accent); color: var(--ink); }
 
     .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.72);
-      backdrop-filter: blur(6px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 100;
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72); backdrop-filter: blur(6px);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100;
     }
     .modal-backdrop.open { display: flex; }
     .modal-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 24px;
-      padding: 18px;
-      width: 100%;
-      max-width: 480px;
-      max-height: 90dvh;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      animation: floatNotchPop 0.25s var(--spring);
+      background: var(--surface); border: 1px solid var(--border); border-radius: 24px;
+      padding: 18px; width: 100%; max-width: 480px; max-height: 90dvh; overflow-y: auto;
+      display: flex; flex-direction: column; gap: 14px; animation: floatNotchPop 0.25s var(--spring);
     }
     .canvas-preview { width: 100%; height: auto; border-radius: 18px; display: block; border: 1px solid var(--border); }
 
     .toast {
-      position: fixed;
-      top: 16px; left: 50%;
-      transform: translateX(-50%) translateY(-16px);
-      background: var(--surface-3);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 9px 16px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      opacity: 0;
-      pointer-events: none;
-      transition: 0.2s var(--spring);
-      z-index: 200;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+      position: fixed; top: 16px; left: 50%; transform: translateX(-50%) translateY(-16px);
+      background: var(--surface-3); border: 1px solid var(--border); color: var(--text);
+      padding: 9px 16px; border-radius: 999px; font-size: 13px; font-weight: 700;
+      display: flex; align-items: center; gap: 10px; opacity: 0; pointer-events: none;
+      transition: 0.2s var(--spring); z-index: 200; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
     }
     .toast.show { opacity: 1; pointer-events: auto; transform: translateX(-50%) translateY(0); }
     .toast-undo { color: var(--butter); font-weight: 900; }
@@ -952,7 +760,19 @@
               </button>
             </div>
 
-            <!-- Hero Period Switcher (Req 1註) -->
+            <!-- 起訖打卡按鈕 (Req 1) -->
+            <div class="punch-row">
+              <button class="punch-btn" id="punch-start-btn">
+                <span>▸ 到課打卡 (起)</span>
+                <span class="punch-time" id="punch-start-time">--:--</span>
+              </button>
+              <button class="punch-btn" id="punch-end-btn">
+                <span>▸ 收拾打卡 (訖)</span>
+                <span class="punch-time" id="punch-end-time">--:--</span>
+              </button>
+            </div>
+
+            <!-- Hero Period Switcher -->
             <div class="hero-period-bar" id="hero-period-bar">
               <button class="hp-btn active" data-hp="day">單日</button>
               <button class="hp-btn" data-hp="7d">近7日</button>
@@ -984,7 +804,7 @@
           <div class="card">
             <div class="card-head">
               <div class="card-title">
-                <span>當日紀錄</span>
+                <span>當日明細</span>
                 <span class="mono-badge" id="today-log-count">0</span>
               </div>
             </div>
@@ -995,7 +815,6 @@
         <!-- Numpad Column -->
         <div class="col-stack sticky-col" id="desktop-pad-slot">
           <div class="card numpad-panel" id="numpad-card">
-            <!-- Floating Wheel for 常設按鈕 (Req 6 & 9) -->
             <div class="floating-wheel" id="floating-wheel">
               <div class="wheel-head">
                 <span id="wheel-title">選擇常設按鈕</span>
@@ -1018,7 +837,6 @@
               </div>
             </div>
 
-            <!-- Optional Item + Note (Req 3 & 5) -->
             <div class="pad-extras">
               <input type="text" class="mini-input" id="pad-custom-item" placeholder="項目 (選填)" />
               <input type="text" class="mini-input" id="pad-note" placeholder="註記 (選填，套用於下一筆)" />
@@ -1055,7 +873,6 @@
     <section class="view" id="view-tasks">
       <div class="two-col-grid">
         <div class="col-stack">
-          <!-- Fixed Task Form -->
           <div class="card">
             <div class="card-head">
               <div class="card-title"><span id="task-form-title">新增固定事項</span></div>
@@ -1064,9 +881,12 @@
             <div class="form-grid">
               <input type="text" class="input-field" id="t-title" placeholder="事項名稱" />
               <div class="mode-switch" style="width:fit-content;">
-                <button id="t-mode-preset" style="background:var(--accent);color:var(--ink);">預設罰數</button>
+                <button id="t-mode-preset" class="active-accent">預設/拉把</button>
                 <button id="t-mode-free">自由賞罰</button>
+                <button id="t-mode-timer">計時逾時</button>
               </div>
+
+              <!-- Preset / Slider Fields -->
               <div id="t-preset-fields" style="display:flex;flex-direction:column;gap:8px;">
                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
                   <div>
@@ -1074,7 +894,7 @@
                     <input type="number" step="0.5" min="0" class="input-field" id="t-partial" value="1" />
                   </div>
                   <div>
-                    <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">沒進行 / 單位基準 (豆)</div>
+                    <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">沒進行 / 基準 (豆)</div>
                     <input type="number" step="0.5" min="0" class="input-field" id="t-missed" value="1" />
                   </div>
                 </div>
@@ -1085,6 +905,28 @@
                   <span>單位）</span>
                 </label>
               </div>
+
+              <!-- Timer Fields (Req 2) -->
+              <div id="t-timer-fields" style="display:none;flex-direction:column;gap:8px;">
+                <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+                  <div>
+                    <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">計算基準</div>
+                    <select id="t-timer-ref" class="input-field">
+                      <option value="start">起 (到課)</option>
+                      <option value="end">訖 (收拾)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">安全 (分)</div>
+                    <input type="number" min="0" class="input-field" id="t-timer-safe" value="10" />
+                  </div>
+                  <div>
+                    <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">每分罰 (豆)</div>
+                    <input type="number" step="0.5" min="0.5" class="input-field" id="t-timer-rate" value="1" />
+                  </div>
+                </div>
+              </div>
+
               <div>
                 <div style="font-size:11px;color:var(--muted);margin-bottom:6px;">出現星期</div>
                 <div class="weekday-row" id="t-weekdays">
@@ -1101,20 +943,33 @@
             </div>
           </div>
 
-          <!-- 常設按鈕 Management (Req 6) -->
+          <!-- 常設按鈕 Management (Req 2 & 6) -->
           <div class="card">
             <div class="card-head">
               <div class="card-title"><span>常設按鈕 (浮動滾輪)</span></div>
             </div>
             <div class="form-grid">
               <div style="display:flex;gap:8px;">
-                <input type="text" class="input-field" id="pbtn-title" placeholder="例如：忘記cmb、遲到" />
-                <select id="pbtn-type" class="input-field" style="width:92px;flex-shrink:0;">
+                <input type="text" class="input-field" id="pbtn-title" placeholder="例如：忘記cmb、超時收拾" />
+                <select id="pbtn-type" class="input-field" style="width:84px;flex-shrink:0;">
                   <option value="penalty">罰</option>
                   <option value="reward">賞</option>
                   <option value="both">通用</option>
                 </select>
-                <button class="btn-primary" id="add-pbtn-btn" style="flex-shrink:0;padding:10px 14px;">+</button>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <select id="pbtn-timer-ref" class="input-field" style="width:auto;flex:1;min-width:110px;">
+                  <option value="">一般手動輸數字</option>
+                  <option value="start">計時：跟「起」算</option>
+                  <option value="end">計時：跟「訖」算</option>
+                </select>
+                <div id="pbtn-timer-opts" style="display:none;gap:6px;align-items:center;">
+                  <input type="number" min="0" id="pbtn-safe" class="input-field" value="10" style="width:68px;" title="安全分鐘" placeholder="分" />
+                  <span style="font-size:11px;color:var(--muted);">分</span>
+                  <input type="number" step="0.5" min="0.5" id="pbtn-rate" class="input-field" value="1" style="width:68px;" title="每分罰豆" placeholder="豆" />
+                  <span style="font-size:11px;color:var(--muted);">豆/分</span>
+                </div>
+                <button class="btn-primary" id="add-pbtn-btn" style="flex-shrink:0;padding:10px 16px;">+ 新增</button>
               </div>
               <div id="manage-pbtn-list"></div>
             </div>
@@ -1141,7 +996,7 @@
       </div>
     </section>
 
-    <!-- VIEW 3: RANGE STATS (Req 1, 2, 7) -->
+    <!-- VIEW 3: RANGE STATS -->
     <section class="view" id="view-stats">
       <div class="card">
         <div class="card-head">
@@ -1180,7 +1035,7 @@
       </div>
     </section>
 
-    <!-- VIEW 4: STUDENTS & CLOUD SYNC -->
+    <!-- VIEW 4: STUDENTS & CLOUD -->
     <section class="view" id="view-students">
       <div class="two-col-grid">
         <div class="col-stack">
@@ -1261,6 +1116,21 @@
     </div>
   </div>
 
+  <!-- Modal: Edit Punch Time -->
+  <div class="modal-backdrop" id="punch-modal">
+    <div class="modal-box" style="max-width:340px;">
+      <div class="card-head" style="margin-bottom:0;">
+        <div class="card-title"><span id="punch-modal-title">打卡時間</span></div>
+        <button class="icon-btn" id="close-punch-modal">✕</button>
+      </div>
+      <input type="time" id="punch-time-input" class="input-field" style="font-family:var(--font-mono);font-size:20px;text-align:center;color-scheme:dark;" />
+      <div style="display:flex;gap:8px;">
+        <button class="btn-ghost" id="clear-punch-btn" style="color:var(--coral);">清除</button>
+        <button class="btn-primary" id="save-punch-btn" style="flex:1;">確定</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal: Apply Pack -->
   <div class="modal-backdrop" id="apply-modal">
     <div class="modal-box">
@@ -1302,6 +1172,12 @@
       return Number.isInteger(r) ? String(r) : String(r);
     };
 
+    const fmtHM = (ts) => {
+      if (!ts) return '--:--';
+      const d = new Date(ts);
+      return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    };
+
     const todayStr = () => {
       const d = new Date();
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -1331,14 +1207,13 @@
       el.classList.add('hop');
     }
 
-    // Local Store
     let recordMap = {};
     try { recordMap = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch { recordMap = {}; }
 
     const state = {
       view: 'home',
       date: todayStr(),
-      heroPeriod: 'day', // 'day' | '7d' | 'month' | 'custom'
+      heroPeriod: 'day',
       heroStart: shiftDate(todayStr(), -6),
       heroEnd: todayStr(),
       currentStudentId: localStorage.getItem('doudou_cur_student') || null,
@@ -1346,11 +1221,12 @@
       showAllTasksToday: false,
       padValue: '',
       padMode: 'penalty',
-      padTarget: null, // { id, title, isPresetBtn }
+      padTarget: null,
       wheelOpen: false,
       lastTap: { key: null, time: 0, wasEmpty: false },
       editingTaskId: null,
       editingStudentId: null,
+      editingPunchKind: null,
       selectedColor: PALETTE[0].hex,
       applySourceItems: null,
       syncing: false,
@@ -1379,6 +1255,20 @@
       const rec = recordMap[`status_${date}_${sid}`];
       return (rec && !rec.deleted && rec.data?.statuses) ? rec.data.statuses : {};
     };
+
+    // Normalize status entry (supports legacy string & new { state, timestamp })
+    const getStatusInfo = (statuses, taskId) => {
+      const raw = statuses[taskId];
+      if (!raw) return { state: '', timestamp: null };
+      if (typeof raw === 'string') return { state: raw, timestamp: null };
+      return { state: raw.state || '', timestamp: raw.timestamp || null };
+    };
+
+    const getDayPunch = (sid = state.currentStudentId, date = state.date) => {
+      const rec = recordMap[`punch_${date}_${sid}`];
+      return (rec && !rec.deleted && rec.data) ? rec.data : { studentId: sid, date, startTime: null, endTime: null };
+    };
+
     const getNumFreq = () => {
       const rec = recordMap['stats_num_freq'];
       return (rec && !rec.deleted && rec.data?.counts) ? rec.data.counts : {};
@@ -1394,7 +1284,7 @@
       }
       if (getPresetBtns().length === 0 && !localStorage.getItem('doudou_pbtn_seeded')) {
         localStorage.setItem('doudou_pbtn_seeded', '1');
-        const p1 = { id: 'pbtn_default_1', title: '忘記cmb', type: 'penalty', order: 0 };
+        const p1 = { id: 'pbtn_default_1', title: '忘記cmb', type: 'penalty', timerRef: '', timerSafe: 10, timerRate: 1, order: 0 };
         recordMap[p1.id] = { id: p1.id, kind: 'preset_btn', updatedAt: 1, deleted: false, data: p1, dirty: true };
         saveLocalMap();
       }
@@ -1484,7 +1374,7 @@
       } else u.style.display = 'none';
       t.classList.add('show');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => t.classList.remove('show'), 3600);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 3800);
     }
 
     function placePad() {
@@ -1527,7 +1417,79 @@
     $('next-day').onclick = () => setDate(shiftDate(state.date, 1));
     $('date-picker').onchange = (e) => { if (e.target.value) setDate(e.target.value); };
 
-    // Totals Logic (Req 1): "拋棄?豆" / "贏得?豆" + "-penalty+reward"
+    // ==================== 起訖打卡邏輯 (Req 1) ====================
+    function handlePunchClick(kind) { // 'start' | 'end'
+      if (!state.currentStudentId) return;
+      const punch = getDayPunch();
+      const field = kind === 'start' ? 'startTime' : 'endTime';
+      const btn = $(kind === 'start' ? 'punch-start-btn' : 'punch-end-btn');
+      hopEl(btn);
+
+      if (!punch[field]) {
+        // 1-tap instant punch with current time!
+        const nextPunch = { ...punch, studentId: state.currentStudentId, date: state.date, [field]: Date.now() };
+        upsertRecord(`punch_${state.date}_${state.currentStudentId}`, 'punch', nextPunch);
+        renderHome();
+        showToast(`${kind === 'start' ? '到課打卡' : '收拾打卡'} ${fmtHM(nextPunch[field])}`);
+      } else {
+        // Already punched -> open quick edit/clear modal
+        state.editingPunchKind = kind;
+        $('punch-modal-title').textContent = kind === 'start' ? '調整到課打卡 (起)' : '調整收拾打卡 (訖)';
+        $('punch-time-input').value = fmtHM(punch[field]);
+        $('punch-modal').classList.add('open');
+      }
+    }
+
+    $('punch-start-btn').onclick = () => handlePunchClick('start');
+    $('punch-end-btn').onclick = () => handlePunchClick('end');
+    $('close-punch-modal').onclick = () => $('punch-modal').classList.remove('open');
+
+    $('save-punch-btn').onclick = () => {
+      const val = $('punch-time-input').value;
+      if (!val || !state.editingPunchKind) return;
+      const [hh, mm] = val.split(':').map(Number);
+      const [y, m, d] = state.date.split('-').map(Number);
+      const ts = new Date(y, m - 1, d, hh, mm, 0, 0).getTime();
+      const punch = getDayPunch();
+      const field = state.editingPunchKind === 'start' ? 'startTime' : 'endTime';
+      upsertRecord(`punch_${state.date}_${state.currentStudentId}`, 'punch', {
+        ...punch, studentId: state.currentStudentId, date: state.date, [field]: ts
+      });
+      $('punch-modal').classList.remove('open');
+      renderHome();
+      showToast(`已更新為 ${val}`);
+    };
+
+    $('clear-punch-btn').onclick = () => {
+      if (!state.editingPunchKind) return;
+      const punch = getDayPunch();
+      const field = state.editingPunchKind === 'start' ? 'startTime' : 'endTime';
+      upsertRecord(`punch_${state.date}_${state.currentStudentId}`, 'punch', {
+        ...punch, studentId: state.currentStudentId, date: state.date, [field]: null
+      });
+      $('punch-modal').classList.remove('open');
+      renderHome();
+      showToast('已清除打卡');
+    };
+
+    // ==================== 計時逾時計算 (Req 2) ====================
+    function calcTimerPenalty({ title, timerRef, timerSafe, timerRate }) {
+      const punch = getDayPunch();
+      const refTs = timerRef === 'end' ? punch.endTime : punch.startTime;
+      if (!refTs) {
+        return { error: timerRef === 'end' ? '請先按「收拾打卡 (訖)」' : '請先按「到課打卡 (起)」' };
+      }
+      const nowTs = Date.now();
+      const punchMin = Math.floor(refTs / 60000);
+      const nowMin = Math.floor(nowTs / 60000);
+      const elapsedMin = Math.max(0, nowMin - punchMin);
+      const safe = Number(timerSafe) || 0;
+      const rate = Number(timerRate) || 0;
+      const overtime = Math.max(0, elapsedMin - safe);
+      const penalty = Math.round(overtime * rate * 100) / 100;
+      return { elapsedMin, safe, overtime, penalty, nowTs };
+    }
+
     function calcTotals(logs) {
       let penalty = 0, reward = 0;
       logs.forEach(l => {
@@ -1540,17 +1502,12 @@
       const verb = diff > 0 ? '贏得' : '拋棄';
       const absNet = Math.abs(diff);
       return {
-        penalty,
-        reward,
-        diff, // positive = won, negative/zero = discarded
-        verb,
-        absNet,
+        penalty, reward, diff, verb, absNet,
         headline: `${verb} ${fmtNum(absNet)} 豆`,
         npText: `-${fmtNum(penalty)}+${fmtNum(reward)}`
       };
     }
 
-    // Hero Period Helpers (Req 1註)
     function getHeroRange() {
       const end = state.date;
       if (state.heroPeriod === 'day') return { start: end, end, label: fmtDateW(end) };
@@ -1562,11 +1519,7 @@
         const s = end.slice(0, 8) + '01';
         return { start: s, end, label: `${fmtDateW(s)} ~ ${fmtDateW(end)}` };
       }
-      return {
-        start: state.heroStart,
-        end: state.heroEnd,
-        label: `${fmtDateW(state.heroStart)} ~ ${fmtDateW(state.heroEnd)}`
-      };
+      return { start: state.heroStart, end: state.heroEnd, label: `${fmtDateW(state.heroStart)} ~ ${fmtDateW(state.heroEnd)}` };
     }
 
     $('hero-period-toggle').onclick = () => {
@@ -1597,13 +1550,13 @@
 
       const typedNote = $('pad-note').value.trim();
       const finalNote = note || typedNote;
-
+      const now = Date.now();
       const id = 'log_' + uid();
       const entry = {
         id,
         studentId: state.currentStudentId,
         date: state.date,
-        timestamp: Date.now(),
+        timestamp: now,
         type,
         amount: amt,
         reason: reason || (type === 'penalty' ? '日常罰' : '日常賞'),
@@ -1615,7 +1568,7 @@
       const batch = [{ id, kind: 'log', data: entry }];
       if (taskId && statusType) {
         const sidKey = `status_${state.date}_${state.currentStudentId}`;
-        const statuses = { ...getDayStatuses(), [taskId]: statusType };
+        const statuses = { ...getDayStatuses(), [taskId]: { state: statusType, timestamp: now } };
         batch.push({ id: sidKey, kind: 'status', data: { studentId: state.currentStudentId, date: state.date, statuses } });
       }
 
@@ -1643,17 +1596,59 @@
       });
     }
 
-    function toggleTaskStatus(taskId, status) {
+    function toggleTaskCheck(task) {
       const statuses = { ...getDayStatuses() };
-      if (statuses[taskId] === status) delete statuses[taskId];
-      else statuses[taskId] = status;
+      const cur = getStatusInfo(statuses, task.id);
+
+      // Uncheck if already checked
+      if (cur.state === 'done') {
+        delete statuses[task.id];
+        upsertRecord(`status_${state.date}_${state.currentStudentId}`, 'status', {
+          studentId: state.currentStudentId, date: state.date, statuses
+        });
+        renderHome();
+        return;
+      }
+
+      // Timer Mode on Fixed Task (Req 2)!
+      if (task.mode === 'timer') {
+        const res = calcTimerPenalty({
+          title: task.title,
+          timerRef: task.timerRef || 'start',
+          timerSafe: task.timerSafe ?? 10,
+          timerRate: task.timerRate ?? 1
+        });
+        if (res.error) return showToast(res.error);
+
+        if (res.penalty > 0) {
+          addLog({
+            type: 'penalty',
+            amount: res.penalty,
+            reason: task.title,
+            note: `逾時${res.overtime}分 (${res.elapsedMin}分)`,
+            taskId: task.id,
+            statusType: 'done'
+          });
+        } else {
+          statuses[task.id] = { state: 'done', timestamp: res.nowTs };
+          upsertRecord(`status_${state.date}_${state.currentStudentId}`, 'status', {
+            studentId: state.currentStudentId, date: state.date, statuses
+          });
+          renderHome();
+          showToast(`✓ ${task.title} · 安全時間內 (${res.elapsedMin}/${res.safe}分 · 0豆)`);
+        }
+        return;
+      }
+
+      // Standard check with timestamp
+      statuses[task.id] = { state: 'done', timestamp: Date.now() };
       upsertRecord(`status_${state.date}_${state.currentStudentId}`, 'status', {
         studentId: state.currentStudentId, date: state.date, statuses
       });
       renderHome();
     }
 
-    // Floating Wheel (Req 6 & 9)
+    // Floating Wheel
     function renderWheel() {
       const track = $('wheel-track');
       track.innerHTML = '';
@@ -1675,29 +1670,44 @@
       btns.forEach(b => {
         const p = document.createElement('button');
         p.className = 'wheel-pill' + (state.padTarget?.id === b.id ? ' active' : '');
-        p.textContent = b.title;
+        const tag = b.timerRef ? `<span class="timer-tag">${b.timerRef === 'end' ? '訖' : '起'}計時</span>` : '';
+        p.innerHTML = `<span>${esc(b.title)}</span>${tag}`;
         p.onclick = () => {
-          state.padTarget = { id: b.id, title: b.title, isPresetBtn: true };
-          state.wheelOpen = false;
           hopEl(p);
-          renderNumpad();
+          if (b.timerRef) {
+            const res = calcTimerPenalty({
+              title: b.title,
+              timerRef: b.timerRef,
+              timerSafe: b.timerSafe ?? 10,
+              timerRate: b.timerRate ?? 1
+            });
+            state.wheelOpen = false;
+            renderNumpad();
+            if (res.error) return showToast(res.error);
+            if (res.penalty > 0) {
+              addLog({
+                type: 'penalty',
+                amount: res.penalty,
+                reason: b.title,
+                note: `逾時${res.overtime}分 (${res.elapsedMin}分)`
+              });
+            } else {
+              showToast(`${b.title} · 安全時間內 (${res.elapsedMin}/${res.safe}分 · 0豆)`);
+            }
+          } else {
+            state.padTarget = { id: b.id, title: b.title, isPresetBtn: true };
+            state.wheelOpen = false;
+            renderNumpad();
+          }
         };
         track.appendChild(p);
       });
     }
 
-    function openWheel() {
-      state.wheelOpen = true;
-      renderWheel();
-      $('floating-wheel').classList.add('open');
-    }
-    function closeWheel() {
-      state.wheelOpen = false;
-      $('floating-wheel').classList.remove('open');
-    }
+    function openWheel() { state.wheelOpen = true; renderWheel(); $('floating-wheel').classList.add('open'); }
+    function closeWheel() { state.wheelOpen = false; $('floating-wheel').classList.remove('open'); }
     $('close-wheel-btn').onclick = closeWheel;
 
-    // Numpad
     function submitPad() {
       const val = parseFloat(state.padValue);
       if (!val || val <= 0) return;
@@ -1722,15 +1732,11 @@
       const now = Date.now();
       const lt = state.lastTap;
       if (d !== '.' && lt.key === d && (now - lt.time) < 330 && lt.wasEmpty) {
-        state.padValue = d;
-        submitPad();
-        return;
+        state.padValue = d; submitPad(); return;
       }
       const wasEmpty = state.padValue === '';
       if (d === '.') {
-        if (!state.padValue.includes('.')) {
-          state.padValue = state.padValue === '' ? '0.' : state.padValue + '.';
-        }
+        if (!state.padValue.includes('.')) state.padValue = state.padValue === '' ? '0.' : state.padValue + '.';
       } else if (state.padValue.length < 5) {
         state.padValue = state.padValue === '0' ? d : (state.padValue + d);
       }
@@ -1743,25 +1749,18 @@
       if (btn) { hopEl(btn); pressDigit(btn.dataset.key); }
     });
     $('key-back').onclick = (e) => {
-      hopEl(e.currentTarget);
-      state.padValue = state.padValue.slice(0, -1);
-      state.lastTap = { key: null, time: 0, wasEmpty: false };
-      renderNumpad();
+      hopEl(e.currentTarget); state.padValue = state.padValue.slice(0, -1);
+      state.lastTap = { key: null, time: 0, wasEmpty: false }; renderNumpad();
     };
     $('key-clear').onclick = (e) => {
-      hopEl(e.currentTarget);
-      state.padValue = '';
-      state.padTarget = null;
-      $('pad-custom-item').value = '';
-      $('pad-note').value = '';
-      state.lastTap = { key: null, time: 0, wasEmpty: false };
-      renderNumpad();
+      hopEl(e.currentTarget); state.padValue = ''; state.padTarget = null;
+      $('pad-custom-item').value = ''; $('pad-note').value = '';
+      state.lastTap = { key: null, time: 0, wasEmpty: false }; renderNumpad();
     };
     $('key-double').onclick = (e) => {
       hopEl(e.currentTarget);
       if (state.padValue && state.padValue !== '0' && !state.padValue.includes('.') && state.padValue.length <= 2) {
-        state.padValue += '00';
-        renderNumpad();
+        state.padValue += '00'; renderNumpad();
       }
     };
     $('key-submit').onclick = (e) => { hopEl(e.currentTarget); submitPad(); };
@@ -1772,24 +1771,18 @@
       if (now - lastDisplayTap < 350 && state.padValue) submitPad();
       lastDisplayTap = now;
     });
-
     $('pad-reason-pill').addEventListener('click', (e) => {
       if (state.padTarget) { e.stopPropagation(); state.padTarget = null; renderNumpad(); }
     });
-
     $('mode-penalty').onclick = (e) => {
       state.padMode = 'penalty';
       if (state.padTarget?.isPresetBtn) state.padTarget = null;
-      hopEl(e.currentTarget);
-      openWheel();
-      renderNumpad();
+      hopEl(e.currentTarget); openWheel(); renderNumpad();
     };
     $('mode-reward').onclick = (e) => {
       state.padMode = 'reward';
       if (state.padTarget?.isPresetBtn) state.padTarget = null;
-      hopEl(e.currentTarget);
-      openWheel();
-      renderNumpad();
+      hopEl(e.currentTarget); openWheel(); renderNumpad();
     };
 
     window.addEventListener('keydown', (e) => {
@@ -1813,11 +1806,9 @@
         b.className = 'student-chip' + (s.id === state.currentStudentId ? ' active' : '');
         b.innerHTML = `<span class="dot" style="background:${s.color}"></span><span>${esc(s.name)}</span>`;
         b.onclick = () => {
-          state.currentStudentId = s.id;
-          state.padTarget = null;
+          state.currentStudentId = s.id; state.padTarget = null;
           localStorage.setItem('doudou_cur_student', s.id);
-          hopEl(b);
-          renderAll();
+          hopEl(b); renderAll();
         };
         bar.appendChild(b);
       });
@@ -1847,12 +1838,8 @@
       box.classList.toggle('placeholder', !state.padValue);
 
       const entries = Object.entries(getNumFreq()).filter(([, c]) => c >= 3);
-      const hotDigits = new Set(
-        entries.filter(([k]) => k.length === 1).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k]) => k)
-      );
-      document.querySelectorAll('.kbtn[data-key]').forEach(btn => {
-        btn.classList.toggle('hot-key', hotDigits.has(btn.dataset.key));
-      });
+      const hotDigits = new Set(entries.filter(([k]) => k.length === 1).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k]) => k));
+      document.querySelectorAll('.kbtn[data-key]').forEach(btn => btn.classList.toggle('hot-key', hotDigits.has(btn.dataset.key)));
 
       const topNums = entries.sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k]) => Number(k));
       const chipsWrap = $('freq-chips');
@@ -1866,16 +1853,8 @@
           const customItem = $('pad-custom-item').value.trim();
           const reason = state.padTarget ? state.padTarget.title : (customItem || (state.padMode === 'penalty' ? '日常罰' : '日常賞'));
           const taskId = (state.padTarget && !state.padTarget.isPresetBtn) ? state.padTarget.id : null;
-          addLog({
-            type: state.padMode,
-            amount: num,
-            reason,
-            taskId,
-            statusType: taskId ? (state.padMode === 'penalty' ? 'missed' : 'done') : null
-          });
-          state.padTarget = null;
-          $('pad-custom-item').value = '';
-          renderNumpad();
+          addLog({ type: state.padMode, amount: num, reason, taskId, statusType: taskId ? (state.padMode === 'penalty' ? 'missed' : 'done') : null });
+          state.padTarget = null; $('pad-custom-item').value = ''; renderNumpad();
         };
         chipsWrap.appendChild(c);
       });
@@ -1904,14 +1883,20 @@
       $('hero-total').textContent = fmtNum(totals.absNet);
       $('hero-np').textContent = totals.npText;
 
+      // Render Punch Buttons
+      const punch = getDayPunch();
+      const sb = $('punch-start-btn'), eb = $('punch-end-btn');
+      sb.classList.toggle('punched', !!punch.startTime);
+      eb.classList.toggle('punched', !!punch.endTime);
+      $('punch-start-time').textContent = punch.startTime ? fmtHM(punch.startTime) : '--:--';
+      $('punch-end-time').textContent = punch.endTime ? fmtHM(punch.endTime) : '--:--';
+
       const logs = getDayLogs();
       const statuses = getDayStatuses();
       const allTasks = getTasks();
-      const visibleTasks = state.showAllTasksToday
-        ? allTasks
-        : allTasks.filter(t => !t.days || t.days.includes(wday));
+      const visibleTasks = state.showAllTasksToday ? allTasks : allTasks.filter(t => !t.days || t.days.includes(wday));
 
-      const doneCount = visibleTasks.filter(t => statuses[t.id] === 'done').length;
+      const doneCount = visibleTasks.filter(t => getStatusInfo(statuses, t.id).state === 'done').length;
       $('hero-progress').textContent = `${doneCount}/${visibleTasks.length} 完成`;
       $('today-task-count').textContent = visibleTasks.length;
       $('toggle-all-tasks').textContent = state.showAllTasksToday ? '顯示全部' : '僅今日';
@@ -1922,7 +1907,8 @@
         tList.innerHTML = `<div class="empty-msg">無固定事項</div>`;
       } else {
         visibleTasks.forEach(t => {
-          const st = statuses[t.id] || '';
+          const info = getStatusInfo(statuses, t.id);
+          const st = info.state;
           const row = document.createElement('div');
           row.className = 'task-row';
 
@@ -1931,16 +1917,31 @@
 
           const left = document.createElement('div');
           left.className = 'task-left';
+          const timerMeta = t.mode === 'timer'
+            ? `${t.timerRef === 'end' ? '訖' : '起'}後>${t.timerSafe}分 · 每分${fmtNum(t.timerRate)}豆`
+            : '';
+          const timeStampMeta = info.timestamp ? `已記 ${fmtHM(info.timestamp)}` : '';
+          const subLine = [timeStampMeta, timerMeta].filter(Boolean).join(' · ');
+
           left.innerHTML = `
             <div class="task-check ${st}">${st === 'done' ? '✓' : st === 'partial' ? '!' : st === 'missed' ? '×' : ''}</div>
-            <div class="task-name ${st === 'done' ? 'done' : ''}">${esc(t.title)}</div>
+            <div class="task-title-box">
+              <div class="task-name ${st === 'done' ? 'done' : ''}">${esc(t.title)}</div>
+              ${subLine ? `<div class="task-sub-meta">${esc(subLine)}</div>` : ''}
+            </div>
           `;
-          left.onclick = () => { hopEl(left.querySelector('.task-check')); toggleTaskStatus(t.id, 'done'); };
+          left.onclick = () => { hopEl(left.querySelector('.task-check')); toggleTaskCheck(t); };
 
           const acts = document.createElement('div');
           acts.className = 'task-actions';
 
-          if (t.mode === 'free') {
+          if (t.mode === 'timer') {
+            const bt = document.createElement('button');
+            bt.className = 'tbtn timer-pill';
+            bt.textContent = st === 'done' ? '已核' : '計時check';
+            bt.onclick = () => { hopEl(bt); toggleTaskCheck(t); };
+            acts.appendChild(bt);
+          } else if (t.mode === 'free') {
             const isSel = state.padTarget?.id === t.id;
             const bPen = document.createElement('button');
             bPen.className = 'tbtn free-p' + (isSel && state.padMode === 'penalty' ? ' selected-target' : '');
@@ -1991,29 +1992,21 @@
           top.append(left, acts);
           row.appendChild(top);
 
-          // Slider Bar (Req 4)
-          if (t.mode !== 'free' && t.useSlider && Number(t.penaltyMissed) > 0) {
+          if (t.mode === 'preset' && t.useSlider && Number(t.penaltyMissed) > 0) {
             const unitVal = Number(t.penaltyMissed);
             const maxUnits = Number(t.sliderMax) || 5;
             const curUnits = state.sliderValues[t.id] ?? 1;
-
             const sBar = document.createElement('div');
             sBar.className = 'slider-bar';
 
             const slider = document.createElement('input');
-            slider.type = 'range';
-            slider.className = 'unit-slider';
-            slider.min = '0.5';
-            slider.max = String(maxUnits);
-            slider.step = '0.5';
+            slider.type = 'range'; slider.className = 'unit-slider';
+            slider.min = '0.5'; slider.max = String(maxUnits); slider.step = '0.5';
             slider.value = String(curUnits);
 
             const sBtn = document.createElement('button');
             sBtn.className = 'tbtn missed' + (st === 'missed' ? ' active' : '');
-            const updateBtnText = (u) => {
-              const beans = fmtNum(u * unitVal);
-              sBtn.textContent = `${fmtNum(u)}單位 (-${beans}豆)`;
-            };
+            const updateBtnText = (u) => { sBtn.textContent = `${fmtNum(u)}單位 (-${fmtNum(u * unitVal)}豆)`; };
             updateBtnText(curUnits);
 
             slider.oninput = (e) => {
@@ -2025,15 +2018,8 @@
               hopEl(sBtn);
               const u = state.sliderValues[t.id] ?? 1;
               const beans = Math.round(u * unitVal * 100) / 100;
-              addLog({
-                type: 'penalty',
-                amount: beans,
-                reason: `${t.title}(${fmtNum(u)}單位)`,
-                taskId: t.id,
-                statusType: 'missed'
-              });
+              addLog({ type: 'penalty', amount: beans, reason: `${t.title}(${fmtNum(u)}單位)`, taskId: t.id, statusType: 'missed' });
             };
-
             sBar.append(slider, sBtn);
             row.appendChild(sBar);
           }
@@ -2047,16 +2033,14 @@
       const lList = $('today-log-list');
       lList.innerHTML = '';
       if (logs.length === 0) {
-        lList.innerHTML = `<div class="empty-msg">尚無紀錄</div>`;
+        lList.innerHTML = `<div class="empty-msg">尚無明細</div>`;
       } else {
         logs.forEach(l => {
-          const dt = new Date(l.timestamp);
-          const timeStr = `${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`;
           const row = document.createElement('div');
           row.className = 'log-row';
           row.innerHTML = `
             <div class="log-left" title="點擊編輯註記">
-              <span class="log-time">${timeStr}</span>
+              <span class="log-time">${fmtHM(l.timestamp)}</span>
               <div class="log-text-wrap">
                 <div class="log-reason">${esc(l.reason)}</div>
                 ${l.note ? `<div class="log-note">${esc(l.note)}</div>` : ''}
@@ -2082,20 +2066,19 @@
 
     $('toggle-all-tasks').onclick = () => { state.showAllTasksToday = !state.showAllTasksToday; renderHome(); };
 
-    // ==================== MANAGE TASKS, PRESET BUTTONS & PACKS ====================
+    // ==================== MANAGE TASKS & PRESET BUTTONS ====================
     let taskFormMode = 'preset';
-    $('t-mode-preset').onclick = () => {
-      taskFormMode = 'preset';
-      $('t-mode-preset').style.cssText = 'background:var(--accent);color:var(--ink);';
-      $('t-mode-free').style.cssText = '';
-      $('t-preset-fields').style.display = 'flex';
-    };
-    $('t-mode-free').onclick = () => {
-      taskFormMode = 'free';
-      $('t-mode-free').style.cssText = 'background:var(--lime);color:var(--ink);';
-      $('t-mode-preset').style.cssText = '';
-      $('t-preset-fields').style.display = 'none';
-    };
+    function setTaskFormMode(mode) {
+      taskFormMode = mode;
+      $('t-mode-preset').className = mode === 'preset' ? 'active-accent' : '';
+      $('t-mode-free').className = mode === 'free' ? 'active-reward' : '';
+      $('t-mode-timer').className = mode === 'timer' ? 'active-accent' : '';
+      $('t-preset-fields').style.display = mode === 'preset' ? 'flex' : 'none';
+      $('t-timer-fields').style.display = mode === 'timer' ? 'flex' : 'none';
+    }
+    $('t-mode-preset').onclick = () => setTaskFormMode('preset');
+    $('t-mode-free').onclick = () => setTaskFormMode('free');
+    $('t-mode-timer').onclick = () => setTaskFormMode('timer');
 
     $('t-weekdays').addEventListener('click', (e) => {
       const btn = e.target.closest('.wday-btn');
@@ -2111,7 +2094,10 @@
       $('t-missed').value = '1';
       $('t-use-slider').checked = false;
       $('t-slider-max').value = '5';
-      $('t-mode-preset').click();
+      $('t-timer-ref').value = 'start';
+      $('t-timer-safe').value = '10';
+      $('t-timer-rate').value = '1';
+      setTaskFormMode('preset');
       document.querySelectorAll('#t-weekdays .wday-btn').forEach(b => {
         b.classList.toggle('active', ['1','2','3','4','5'].includes(b.dataset.day));
       });
@@ -2135,6 +2121,9 @@
         penaltyMissed: Number($('t-missed').value) || 0,
         useSlider: $('t-use-slider').checked,
         sliderMax: Math.max(1, Number($('t-slider-max').value) || 5),
+        timerRef: $('t-timer-ref').value,
+        timerSafe: Number($('t-timer-safe').value) || 0,
+        timerRate: Number($('t-timer-rate').value) || 1,
         days,
         order
       });
@@ -2165,9 +2154,11 @@
       const dayLbls = ['日','一','二','三','四','五','六'];
       list.forEach((t, i) => {
         const daysStr = (t.days || []).map(d => dayLbls[d]).join('') || '無';
-        const sub = t.mode === 'free'
-          ? `自由賞罰 · ${daysStr}`
-          : `${t.useSlider ? `拉把(基準${fmtNum(t.penaltyMissed)})` : `未完-${fmtNum(t.penaltyPartial)} / 沒做-${fmtNum(t.penaltyMissed)}`} · ${daysStr}`;
+        let sub = '';
+        if (t.mode === 'free') sub = `自由賞罰 · ${daysStr}`;
+        else if (t.mode === 'timer') sub = `${t.timerRef === 'end' ? '訖' : '起'}計時(安全${t.timerSafe}分/${fmtNum(t.timerRate)}豆) · ${daysStr}`;
+        else sub = `${t.useSlider ? `拉把(基準${fmtNum(t.penaltyMissed)})` : `未完-${fmtNum(t.penaltyPartial)} / 沒做-${fmtNum(t.penaltyMissed)}`} · ${daysStr}`;
+
         const row = document.createElement('div');
         row.className = 'manage-row';
         row.innerHTML = `
@@ -2193,28 +2184,38 @@
           $('t-missed').value = t.penaltyMissed ?? 1;
           $('t-use-slider').checked = !!t.useSlider;
           $('t-slider-max').value = t.sliderMax ?? 5;
-          if (t.mode === 'free') $('t-mode-free').click(); else $('t-mode-preset').click();
+          $('t-timer-ref').value = t.timerRef || 'start';
+          $('t-timer-safe').value = t.timerSafe ?? 10;
+          $('t-timer-rate').value = t.timerRate ?? 1;
+          setTaskFormMode(t.mode || 'preset');
           document.querySelectorAll('#t-weekdays .wday-btn').forEach(b => {
             b.classList.toggle('active', (t.days || []).includes(Number(b.dataset.day)));
           });
           window.scrollTo({ top: 0, behavior: 'smooth' });
         };
-        row.querySelector('[data-act="del"]').onclick = () => {
-          upsertRecord(t.id, 'task', null, true);
-          renderAll();
-          showToast('已刪除事項');
-        };
+        row.querySelector('[data-act="del"]').onclick = () => { upsertRecord(t.id, 'task', null, true); renderAll(); showToast('已刪除事項'); };
         wrap.appendChild(row);
       });
     }
 
-    // 常設按鈕 CRUD (Req 6)
+    // 常設按鈕
+    $('pbtn-timer-ref').onchange = (e) => {
+      $('pbtn-timer-opts').style.display = e.target.value ? 'flex' : 'none';
+    };
+
     $('add-pbtn-btn').onclick = () => {
       const title = $('pbtn-title').value.trim();
       if (!title) return;
       const type = $('pbtn-type').value;
+      const timerRef = $('pbtn-timer-ref').value;
       const id = 'pbtn_' + uid();
-      upsertRecord(id, 'preset_btn', { id, title, type, order: getPresetBtns().length });
+      upsertRecord(id, 'preset_btn', {
+        id, title, type,
+        timerRef,
+        timerSafe: Number($('pbtn-safe').value) || 0,
+        timerRate: Number($('pbtn-rate').value) || 1,
+        order: getPresetBtns().length
+      });
       $('pbtn-title').value = '';
       renderManagePresetBtns();
       showToast(`已新增常設按鈕「${title}」`);
@@ -2227,27 +2228,28 @@
       if (list.length === 0) { wrap.innerHTML = `<div class="empty-msg">尚無常設按鈕</div>`; return; }
       const typeMap = { penalty: '罰', reward: '賞', both: '通用' };
       list.forEach(b => {
+        const timerTxt = b.timerRef ? ` · ${b.timerRef === 'end' ? '訖' : '起'}後>${b.timerSafe}分(${fmtNum(b.timerRate)}豆/分)` : '';
         const row = document.createElement('div');
         row.className = 'manage-row';
         row.innerHTML = `
-          <div style="display:flex;align-items:center;gap:8px;">
+          <div style="display:flex;align-items:center;gap:8px;min-width:0;">
             <span class="mono-badge">${typeMap[b.type] || '罰'}</span>
-            <span style="font-size:14px;font-weight:700;">${esc(b.title)}</span>
+            <div style="min-width:0;">
+              <div style="font-size:14px;font-weight:700;">${esc(b.title)}</div>
+              ${timerTxt ? `<div style="font-size:11px;color:var(--muted);font-family:var(--font-mono);">${timerTxt}</div>` : ''}
+            </div>
           </div>
           <button class="icon-btn" style="color:var(--coral);">×</button>
         `;
-        row.querySelector('button').onclick = () => {
-          upsertRecord(b.id, 'preset_btn', null, true);
-          renderManagePresetBtns();
-        };
+        row.querySelector('button').onclick = () => { upsertRecord(b.id, 'preset_btn', null, true); renderManagePresetBtns(); };
         wrap.appendChild(row);
       });
     }
 
     // Packs
     $('save-pack-btn').onclick = () => {
-      const items = getTasks().map(({ title, mode, penaltyPartial, penaltyMissed, useSlider, sliderMax, days }) => ({
-        title, mode, penaltyPartial, penaltyMissed, useSlider, sliderMax, days
+      const items = getTasks().map(({ title, mode, penaltyPartial, penaltyMissed, useSlider, sliderMax, timerRef, timerSafe, timerRate, days }) => ({
+        title, mode, penaltyPartial, penaltyMissed, useSlider, sliderMax, timerRef, timerSafe, timerRate, days
       }));
       if (items.length === 0) return showToast('目前無事項');
       const stu = getCurStudent();
@@ -2277,8 +2279,8 @@
     }
 
     $('open-apply-modal').onclick = () => {
-      const items = getTasks().map(({ title, mode, penaltyPartial, penaltyMissed, useSlider, sliderMax, days }) => ({
-        title, mode, penaltyPartial, penaltyMissed, useSlider, sliderMax, days
+      const items = getTasks().map(({ title, mode, penaltyPartial, penaltyMissed, useSlider, sliderMax, timerRef, timerSafe, timerRate, days }) => ({
+        title, mode, penaltyPartial, penaltyMissed, useSlider, sliderMax, timerRef, timerSafe, timerRate, days
       }));
       if (items.length === 0) return showToast('目前無事項');
       openApplyModal(items);
@@ -2294,12 +2296,12 @@
         state.applySourceItems.forEach((item, idx) => {
           const id = 'task_' + uid() + '_' + idx;
           batch.push({
-            id,
-            kind: 'task',
+            id, kind: 'task',
             data: {
               id, studentId: sid, title: item.title, mode: item.mode,
               penaltyPartial: item.penaltyPartial, penaltyMissed: item.penaltyMissed,
               useSlider: !!item.useSlider, sliderMax: item.sliderMax || 5,
+              timerRef: item.timerRef || 'start', timerSafe: item.timerSafe ?? 10, timerRate: item.timerRate ?? 1,
               days: item.days, order: baseOrder + idx
             }
           });
@@ -2448,7 +2450,7 @@
       reader.readAsText(f);
     };
 
-    // ==================== RANGE STATS (Req 1, 2, 7) ====================
+    // ==================== RANGE STATS ====================
     function initRangeDefaults() {
       const end = todayStr();
       $('range-end').value = end;
@@ -2534,7 +2536,7 @@
       }
     }
 
-    // ==================== UNIFIED EXPORT IMAGE CANVAS (Req 1, 2, 7, 8) ====================
+    // ==================== UNIFIED CHRONOLOGICAL EXPORT CARD (Req 3) ====================
     function roundRect(ctx, x, y, w, h, r) {
       ctx.beginPath();
       ctx.moveTo(x + r, y);
@@ -2545,11 +2547,69 @@
       ctx.closePath();
     }
 
-    function renderExportCard({ mode, titleName, accent, dateText, logs, tasks = [], statuses = {}, start = null, end = null, scope = '__current__' }) {
+    // Build chronological mixed timeline for single-day export:
+    // [起] 到課打卡 + 固定事項(✓ 0豆) + 所有計豆明細(含固定事項罰賞/常設/日常) + [訖] 收拾打卡
+    function buildDayTimeline({ logs, tasks, statuses, punch }) {
+      const events = [];
+
+      if (punch?.startTime) {
+        events.push({ kind: 'punch_start', ts: punch.startTime, label: '到課打卡 (起)' });
+      }
+      if (punch?.endTime) {
+        events.push({ kind: 'punch_end', ts: punch.endTime, label: '收拾打卡 (訖)' });
+      }
+
+      const loggedTaskIds = new Set();
+      logs.forEach(l => {
+        if (l.taskId) loggedTaskIds.add(l.taskId);
+        events.push({
+          kind: 'log',
+          ts: l.timestamp || 0,
+          label: l.note ? `${l.reason} · ${l.note}` : l.reason,
+          type: l.type,
+          amount: l.amount,
+          isTask: !!l.taskId
+        });
+      });
+
+      const untouchedTasks = [];
+      tasks.forEach(t => {
+        const info = getStatusInfo(statuses, t.id);
+        if (info.state === 'done' && !loggedTaskIds.has(t.id)) {
+          // Completed fixed task with 0 penalty -> goes directly into chronological timeline!
+          events.push({
+            kind: 'task_done',
+            ts: info.timestamp || (punch?.startTime ? punch.startTime + 1 : 0),
+            label: t.title
+          });
+        } else if (!info.state && !loggedTaskIds.has(t.id)) {
+          untouchedTasks.push(t);
+        }
+      });
+
+      // Sort chronologically ascending (oldest top -> newest bottom)
+      events.sort((a, b) => {
+        if (a.ts !== b.ts) return a.ts - b.ts;
+        if (a.kind === 'punch_start') return -1;
+        if (b.kind === 'punch_start') return 1;
+        return 0;
+      });
+
+      return { events, untouchedTasks };
+    }
+
+    function renderExportCard({ mode, titleName, accent, dateText, logs, tasks = [], statuses = {}, punch = null, start = null, end = null, scope = '__current__' }) {
       const totals = calcTotals(logs);
       const canvas = $('export-canvas');
       const W = 800;
-      const H = (logs.length > 8 || tasks.length > 6 || mode === 'stats') ? 880 : 800;
+
+      const isSingleDay = mode === 'daily_timeline';
+      let timelineData = null;
+      if (isSingleDay) {
+        timelineData = buildDayTimeline({ logs, tasks, statuses, punch });
+      }
+
+      const H = (mode === 'stats' || (timelineData && timelineData.events.length > 7) || logs.length > 8) ? 900 : 800;
       canvas.width = W;
       canvas.height = H;
       const ctx = canvas.getContext('2d');
@@ -2565,46 +2625,52 @@
       ctx.stroke();
 
       // Top Pastel Header
-      const heroH = 200;
+      const heroH = 196;
       roundRect(ctx, 46, 46, W - 92, heroH, 28);
       ctx.fillStyle = accent;
       ctx.fill();
 
-      // Date / Period Badge
       ctx.font = '700 15px "JetBrains Mono", monospace';
       const dateW = Math.min(410, ctx.measureText(dateText).width + 36);
       ctx.strokeStyle = 'rgba(18,18,21,0.35)';
       ctx.lineWidth = 1.5;
-      roundRect(ctx, 72, 72, dateW, 32, 16);
+      roundRect(ctx, 72, 70, dateW, 32, 16);
       ctx.stroke();
       ctx.fillStyle = '#121215';
-      ctx.fillText(dateText, 90, 93);
+      ctx.fillText(dateText, 90, 91);
 
-      // Student / Scope Name
       ctx.font = '900 42px "Noto Sans TC", sans-serif';
-      ctx.fillText(titleName, 72, 166);
+      ctx.fillText(titleName, 72, 160);
 
-      // Right: 拋棄 / 贏得 X 豆 + -?+?
+      // Punch summary in hero footer if single day
+      if (isSingleDay && (punch?.startTime || punch?.endTime)) {
+        ctx.font = '700 14px "JetBrains Mono", monospace';
+        ctx.fillStyle = 'rgba(18,18,21,0.72)';
+        const pStr = `起 ${punch.startTime ? fmtHM(punch.startTime) : '--:--'}   訖 ${punch.endTime ? fmtHM(punch.endTime) : '--:--'}`;
+        ctx.fillText(pStr, 72, 198);
+      }
+
+      // Right Total
       ctx.textAlign = 'right';
       ctx.font = '900 18px "Noto Sans TC", sans-serif';
       ctx.fillStyle = 'rgba(18,18,21,0.78)';
-      ctx.fillText(totals.verb, W - 74, 96);
+      ctx.fillText(totals.verb, W - 74, 94);
 
       ctx.fillStyle = '#121215';
-      ctx.font = '800 62px "JetBrains Mono", monospace';
-      ctx.fillText(fmtNum(totals.absNet), W - 116, 158);
+      ctx.font = '800 60px "JetBrains Mono", monospace';
+      ctx.fillText(fmtNum(totals.absNet), W - 116, 156);
       ctx.font = '900 28px "Noto Sans TC", sans-serif';
-      ctx.fillText('豆', W - 74, 156);
+      ctx.fillText('豆', W - 74, 154);
 
       ctx.font = '700 18px "JetBrains Mono", monospace';
       ctx.fillStyle = 'rgba(18,18,21,0.8)';
-      ctx.fillText(totals.npText, W - 74, 198);
+      ctx.fillText(totals.npText, W - 74, 196);
       ctx.textAlign = 'left';
 
-      let curY = 46 + heroH + 26;
+      let curY = 46 + heroH + 24;
 
       if (mode === 'stats') {
-        // Draw Daily Bar Chart inside Stats Export (Req 2 & 7)
+        // Stats Chart
         const byDay = {};
         logs.forEach(l => {
           byDay[l.date] = (byDay[l.date] || 0) + (l.type === 'reward' ? Number(l.amount) : -Number(l.amount));
@@ -2650,7 +2716,6 @@
 
         curY += 232;
 
-        // Bottom: Students Breakdown OR Recent Logs
         if (scope === '__all__') {
           ctx.fillStyle = '#84848E';
           ctx.font = '700 15px "Noto Sans TC", sans-serif';
@@ -2683,57 +2748,137 @@
             ctx.textAlign = 'left';
           });
         } else {
-          drawLogsGrid(ctx, logs, curY, W, H);
+          drawCompactLogs(ctx, logs, curY, W, H);
+        }
+      } else if (isSingleDay) {
+        // Unified Chronological Timeline (Req 3): 固定事項 + 明細 + 起訖打卡依時間混合排列
+        const { events, untouchedTasks } = timelineData;
+        ctx.fillStyle = '#84848E';
+        ctx.font = '700 15px "Noto Sans TC", sans-serif';
+        ctx.fillText('時間軸明細（固定事項 × 打卡 × 賞罰）', 50, curY);
+        curY += 16;
+
+        const footerReserve = untouchedTasks.length > 0 ? 110 : 62;
+        const availH = H - footerReserve - curY;
+        const useTwoCols = events.length > Math.floor(availH / 38);
+
+        if (events.length === 0) {
+          ctx.fillStyle = '#55555E';
+          ctx.font = '500 17px "JetBrains Mono", monospace';
+          ctx.fillText('尚無打卡與事項紀錄', 50, curY + 26);
+        } else if (!useTwoCols) {
+          // Crisp single-column chronological timeline (up to ~14 rows)
+          const rowStep = Math.min(40, Math.floor(availH / events.length));
+          const rowH = Math.max(30, rowStep - 6);
+          const rowW = W - 92;
+
+          events.forEach((ev, i) => {
+            const x = 46;
+            const y = curY + i * rowStep;
+
+            if (ev.kind === 'punch_start' || ev.kind === 'punch_end') {
+              roundRect(ctx, x, y, rowW, rowH, 10);
+              ctx.fillStyle = 'rgba(164, 199, 212, 0.12)';
+              ctx.fill();
+              ctx.strokeStyle = ev.kind === 'punch_start' ? '#A4C7D4' : '#F5EB91';
+              ctx.lineWidth = 1.2;
+              ctx.stroke();
+
+              ctx.fillStyle = ev.kind === 'punch_start' ? '#A4C7D4' : '#F5EB91';
+              ctx.font = '700 13px "JetBrains Mono", monospace';
+              ctx.fillText(fmtHM(ev.ts), x + 14, y + rowH * 0.66);
+
+              ctx.font = '900 14px "Noto Sans TC", sans-serif';
+              ctx.fillText(`▸ ${ev.label}`, x + 76, y + rowH * 0.66);
+
+              ctx.textAlign = 'right';
+              ctx.font = '700 12px "JetBrains Mono", monospace';
+              ctx.fillText(ev.kind === 'punch_start' ? 'START' : 'END', x + rowW - 14, y + rowH * 0.66);
+              ctx.textAlign = 'left';
+            } else {
+              roundRect(ctx, x, y, rowW, rowH, 10);
+              ctx.fillStyle = '#141417';
+              ctx.fill();
+              ctx.strokeStyle = '#26262C';
+              ctx.lineWidth = 1;
+              ctx.stroke();
+
+              ctx.fillStyle = '#84848E';
+              ctx.font = '500 13px "JetBrains Mono", monospace';
+              ctx.fillText(ev.ts ? fmtHM(ev.ts) : '--:--', x + 14, y + rowH * 0.66);
+
+              const badge = ev.kind === 'task_done' ? '✓ ' : (ev.isTask ? '▪ ' : '');
+              ctx.fillStyle = ev.kind === 'task_done' ? '#E2F3A6' : '#F2F2F5';
+              ctx.font = '500 14px "Noto Sans TC", sans-serif';
+              const txt = badge + ev.label;
+              ctx.fillText(txt.length > 26 ? txt.slice(0, 26) + '…' : txt, x + 76, y + rowH * 0.66);
+
+              ctx.textAlign = 'right';
+              if (ev.kind === 'task_done') {
+                ctx.fillStyle = '#E2F3A6';
+                ctx.font = '700 13px "JetBrains Mono", monospace';
+                ctx.fillText('0豆', x + rowW - 14, y + rowH * 0.66);
+              } else {
+                ctx.fillStyle = ev.type === 'reward' ? '#E2F3A6' : '#E8835C';
+                ctx.font = '700 14px "JetBrains Mono", monospace';
+                ctx.fillText(`${ev.type === 'reward' ? '+' : '-'}${fmtNum(ev.amount)}豆`, x + rowW - 14, y + rowH * 0.66);
+              }
+              ctx.textAlign = 'left';
+            }
+          });
+        } else {
+          // Compact 2-column chronological flow (top-to-bottom per column)
+          const rowsPerCol = Math.max(4, Math.floor(availH / 38));
+          const maxEv = rowsPerCol * 2;
+          const showEv = events.slice(0, maxEv);
+          const colW = (W - 112) / 2;
+
+          showEv.forEach((ev, i) => {
+            const col = Math.floor(i / rowsPerCol);
+            const row = i % rowsPerCol;
+            const x = 46 + col * (colW + 20);
+            const y = curY + row * 38;
+
+            roundRect(ctx, x, y, colW, 32, 9);
+            const isPunch = ev.kind === 'punch_start' || ev.kind === 'punch_end';
+            ctx.fillStyle = isPunch ? 'rgba(164, 199, 212, 0.14)' : '#141417';
+            ctx.fill();
+            ctx.strokeStyle = ev.kind === 'punch_start' ? '#A4C7D4' : ev.kind === 'punch_end' ? '#F5EB91' : '#26262C';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+
+            ctx.fillStyle = isPunch ? (ev.kind === 'punch_start' ? '#A4C7D4' : '#F5EB91') : '#84848E';
+            ctx.font = '600 12px "JetBrains Mono", monospace';
+            ctx.fillText(ev.ts ? fmtHM(ev.ts) : '--:--', x + 10, y + 21);
+
+            ctx.fillStyle = isPunch ? '#F2F2F5' : (ev.kind === 'task_done' ? '#E2F3A6' : '#F2F2F5');
+            ctx.font = isPunch ? '700 13px "Noto Sans TC", sans-serif' : '500 13px "Noto Sans TC", sans-serif';
+            const prefix = isPunch ? '▸ ' : ev.kind === 'task_done' ? '✓ ' : '';
+            const lbl = prefix + ev.label;
+            ctx.fillText(lbl.length > 9 ? lbl.slice(0, 9) + '…' : lbl, x + 56, y + 21);
+
+            if (!isPunch) {
+              ctx.textAlign = 'right';
+              ctx.fillStyle = ev.kind === 'task_done' || ev.type === 'reward' ? '#E2F3A6' : '#E8835C';
+              ctx.font = '700 13px "JetBrains Mono", monospace';
+              const amtStr = ev.kind === 'task_done' ? '0豆' : `${ev.type === 'reward' ? '+' : '-'}${fmtNum(ev.amount)}豆`;
+              ctx.fillText(amtStr, x + colW - 10, y + 21);
+              ctx.textAlign = 'left';
+            }
+          });
+        }
+
+        // Untouched fixed tasks strip at bottom if any
+        if (untouchedTasks.length > 0) {
+          const uY = H - 94;
+          ctx.fillStyle = '#84848E';
+          ctx.font = '700 12px "Noto Sans TC", sans-serif';
+          const names = untouchedTasks.map(t => t.title).join(' · ');
+          ctx.fillText(`未登記事項：${names.length > 36 ? names.slice(0, 36) + '…' : names}`, 50, uY);
         }
       } else {
-        // Daily / Hero Period Export
-        if (tasks.length > 0) {
-          ctx.fillStyle = '#84848E';
-          ctx.font = '700 15px "Noto Sans TC", sans-serif';
-          ctx.fillText('固定事項', 50, curY);
-          curY += 16;
-
-          const maxTasks = Math.min(tasks.length, 8);
-          const colW = (W - 112) / 2;
-          for (let i = 0; i < maxTasks; i++) {
-            const t = tasks[i];
-            const x = 46 + (i % 2) * (colW + 20);
-            const y = curY + Math.floor(i / 2) * 44;
-
-            roundRect(ctx, x, y, colW, 36, 12);
-            ctx.fillStyle = '#222227';
-            ctx.fill();
-
-            const st = statuses[t.id];
-            ctx.fillStyle = st === 'done' ? '#E2F3A6' : st === 'partial' ? '#F5EB91' : st === 'missed' ? '#E8835C' : '#84848E';
-            ctx.font = '700 15px "JetBrains Mono", sans-serif';
-            ctx.fillText(st === 'done' ? '✓' : st === 'partial' ? '!' : st === 'missed' ? '×' : '·', x + 14, y + 23);
-
-            ctx.fillStyle = st === 'done' ? '#9A9AA3' : '#F2F2F5';
-            ctx.font = '500 14px "Noto Sans TC", sans-serif';
-            ctx.fillText(t.title.length > 8 ? t.title.slice(0, 8) + '…' : t.title, x + 34, y + 23);
-
-            // Req 8: Fixed item bean total on right!
-            const taskLogs = logs.filter(l => l.taskId === t.id);
-            const tTot = calcTotals(taskLogs);
-            let beanStr = '0豆';
-            let beanCol = '#6A6A74';
-            if (taskLogs.length > 0) {
-              beanStr = tTot.diff >= 0 ? `+${fmtNum(tTot.diff)}豆` : `-${fmtNum(Math.abs(tTot.diff))}豆`;
-              beanCol = tTot.diff >= 0 ? '#E2F3A6' : '#E8835C';
-            } else if (st === 'done') {
-              beanStr = '0豆';
-              beanCol = '#E2F3A6';
-            }
-            ctx.textAlign = 'right';
-            ctx.fillStyle = beanCol;
-            ctx.font = '700 13px "JetBrains Mono", monospace';
-            ctx.fillText(beanStr, x + colW - 12, y + 23);
-            ctx.textAlign = 'left';
-          }
-          curY += Math.ceil(maxTasks / 2) * 44 + 18;
-        }
-        drawLogsGrid(ctx, logs, curY, W, H);
+        // Hero Period Export (7d / month / custom)
+        drawCompactLogs(ctx, logs, curY, W, H);
       }
 
       ctx.textAlign = 'right';
@@ -2743,7 +2888,7 @@
       ctx.textAlign = 'left';
     }
 
-    function drawLogsGrid(ctx, logs, curY, W, H) {
+    function drawCompactLogs(ctx, logs, curY, W, H) {
       ctx.fillStyle = '#84848E';
       ctx.font = '700 15px "Noto Sans TC", sans-serif';
       ctx.fillText('計豆明細', 50, curY);
@@ -2772,11 +2917,9 @@
         ctx.lineWidth = 1;
         ctx.stroke();
 
-        const dt = new Date(l.timestamp);
-        const tm = `${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`;
         ctx.fillStyle = '#84848E';
         ctx.font = '500 12px "JetBrains Mono", monospace';
-        ctx.fillText(tm, x + 10, y + 22);
+        ctx.fillText(fmtHM(l.timestamp), x + 10, y + 22);
 
         const label = l.note ? `${l.reason}(${l.note})` : l.reason;
         ctx.fillStyle = '#F2F2F5';
@@ -2801,19 +2944,19 @@
       const stu = getCurStudent();
       const hRange = getHeroRange();
       const logs = getRangeLogs(state.currentStudentId, hRange.start, hRange.end);
-      const tasks = state.heroPeriod === 'day'
-        ? getTasks().filter(t => !t.days || t.days.includes(getWeekday(state.date)))
-        : [];
-      $('export-modal-title').textContent = state.heroPeriod === 'day' ? '每日表單' : '期間表單';
+      const isSingleDay = state.heroPeriod === 'day';
+      const tasks = isSingleDay ? getTasks().filter(t => !t.days || t.days.includes(getWeekday(state.date))) : [];
+      $('export-modal-title').textContent = isSingleDay ? '每日表單' : '期間表單';
       state.exportDownloadName = `豆豆_${stu?.name || '學員'}_${hRange.start}.png`;
       renderExportCard({
-        mode: 'daily',
+        mode: isSingleDay ? 'daily_timeline' : 'period_summary',
         titleName: stu ? stu.name : '學員',
         accent: stu ? stu.color : PALETTE[0].hex,
         dateText: hRange.label,
         logs,
         tasks,
-        statuses: getDayStatuses()
+        statuses: getDayStatuses(),
+        punch: isSingleDay ? getDayPunch() : null
       });
       $('export-modal').classList.add('open');
     };
@@ -2828,10 +2971,7 @@
         titleName: stu ? stu.name : '全部學員',
         accent: stu ? stu.color : PALETTE[3].hex,
         dateText: `${fmtDateW(start)} ~ ${fmtDateW(end)}`,
-        logs,
-        start,
-        end,
-        scope
+        logs, start, end, scope
       });
       $('export-modal').classList.add('open');
     };
