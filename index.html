@@ -1,0 +1,2865 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>豆豆</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #111113;
+      --surface: #1A1A1D;
+      --surface-2: #222227;
+      --surface-3: #2B2B31;
+      --border: #2C2C32;
+      --text: #F2F2F5;
+      --muted: #84848E;
+      --lime: #E2F3A6;
+      --butter: #F5EB91;
+      --coral: #E8835C;
+      --sky: #A4C7D4;
+      --lavender: #B2A4EA;
+      --mint: #97DFD6;
+      --accent: #A4C7D4;
+      --ink: #121215;
+      --font-sans: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      color: inherit;
+      outline: none;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      user-select: none;
+    }
+
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #323238; border-radius: 99px; }
+
+    /* Floating Notch & Hop Animations (Req 10) */
+    @keyframes notchHop {
+      0% { transform: translateY(0) scale(1); }
+      35% { transform: translateY(-5px) scale(1.06); }
+      70% { transform: translateY(1.5px) scale(0.98); }
+      100% { transform: translateY(0) scale(1); }
+    }
+    @keyframes floatNotchPop {
+      0% { opacity: 0; transform: translateY(10px) scale(0.94); }
+      65% { opacity: 1; transform: translateY(-3px) scale(1.015); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .hop {
+      animation: notchHop 0.34s var(--spring);
+    }
+
+    .app {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 12px 14px calc(92px + var(--safe-bottom));
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 4px 2px 12px;
+    }
+    .brand-group { display: flex; align-items: center; gap: 10px; }
+    .brand {
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .sync-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--muted);
+      transition: background 0.3s, box-shadow 0.3s;
+    }
+    .sync-dot.online { background: var(--lime); box-shadow: 0 0 8px rgba(226, 243, 166, 0.45); }
+    .sync-dot.syncing { background: var(--butter); }
+    .sync-dot.offline { background: var(--coral); }
+
+    .desktop-nav {
+      display: none;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 4px;
+      border-radius: 999px;
+    }
+    .desktop-nav button {
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+      transition: transform 0.25s var(--spring), background 0.18s, color 0.18s;
+    }
+    .desktop-nav button.active {
+      background: var(--surface-3);
+      color: var(--text);
+      transform: translateY(-1px);
+      box-shadow: 0 3px 10px rgba(0,0,0,0.35);
+    }
+
+    .date-pill {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 6px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+    .date-pill button {
+      width: 26px; height: 26px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      transition: transform 0.2s var(--spring);
+    }
+    .date-pill button:active { transform: translateY(-2px) scale(1.1); background: var(--surface-3); color: var(--text); }
+    .date-input-wrap { position: relative; padding: 2px 6px; border-radius: 99px; cursor: pointer; }
+    .date-input-wrap input[type="date"] { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; }
+
+    /* Student Bar */
+    .student-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 2px 0 12px;
+      scrollbar-width: none;
+    }
+    .student-bar::-webkit-scrollbar { display: none; }
+    .student-chip {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+      transition: transform 0.28s var(--spring), border-color 0.2s, background 0.2s;
+    }
+    .student-chip .dot { width: 9px; height: 9px; border-radius: 50%; }
+    .student-chip.active {
+      background: var(--surface-3);
+      border-color: var(--accent);
+      color: var(--text);
+      font-weight: 700;
+      transform: translateY(-2px);
+      box-shadow: 0 5px 14px rgba(0,0,0,0.35);
+    }
+
+    .workspace { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    .col-stack { display: flex; flex-direction: column; gap: 14px; }
+
+    /* Hero Card */
+    .hero-card {
+      background: var(--accent);
+      color: var(--ink);
+      border-radius: 24px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: background 0.25s ease;
+    }
+    .hero-main-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .hero-left { min-width: 0; flex: 1; }
+    .hero-meta { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; flex-wrap: wrap; }
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      border: 1px solid rgba(18, 18, 21, 0.35);
+      border-radius: 999px;
+      padding: 2px 10px;
+      font-size: 11px;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      transition: transform 0.2s var(--spring), background 0.15s;
+    }
+    .hero-tag.clickable { background: rgba(18,18,21,0.08); cursor: pointer; }
+    .hero-tag.clickable:active { transform: translateY(-2px) scale(0.96); }
+
+    .hero-name {
+      font-size: 25px;
+      font-weight: 900;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hero-period-bar {
+      display: none;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      padding-top: 8px;
+      border-top: 1px solid rgba(18,18,21,0.14);
+    }
+    .hero-period-bar.open {
+      display: flex;
+      animation: floatNotchPop 0.26s var(--spring);
+    }
+    .hp-btn {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid rgba(18,18,21,0.28);
+      color: var(--ink);
+    }
+    .hp-btn.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .hp-date {
+      background: rgba(255,255,255,0.45);
+      border: 1px solid rgba(18,18,21,0.25);
+      border-radius: 8px;
+      padding: 2px 6px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink);
+    }
+
+    .hero-total-btn {
+      background: rgba(18, 18, 21, 0.1);
+      border: 1px solid rgba(18, 18, 21, 0.22);
+      border-radius: 20px;
+      padding: 10px 15px;
+      text-align: right;
+      flex-shrink: 0;
+      transition: transform 0.24s var(--spring), background 0.15s;
+    }
+    .hero-total-btn:hover { transform: translateY(-2px); }
+    .hero-total-btn:active { transform: translateY(1px) scale(0.95); background: rgba(18, 18, 21, 0.18); }
+    .hero-verb {
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      opacity: 0.8;
+      margin-bottom: 1px;
+    }
+    .hero-total-num {
+      font-family: var(--font-mono);
+      font-size: 30px;
+      font-weight: 800;
+      line-height: 1;
+      color: var(--ink);
+      display: flex;
+      align-items: baseline;
+      justify-content: flex-end;
+      gap: 4px;
+    }
+    .hero-total-unit { font-family: var(--font-sans); font-size: 15px; font-weight: 900; }
+    .hero-total-sub {
+      margin-top: 4px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      opacity: 0.82;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 16px;
+      position: relative;
+    }
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .card-title {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .mono-badge {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      transition: transform 0.2s var(--spring);
+    }
+    .mono-badge:active { transform: translateY(-2px); }
+
+    /* Numpad & Floating Wheel (Req 3, 5, 6, 9, 10) */
+    .numpad-panel { display: flex; flex-direction: column; gap: 10px; position: relative; }
+
+    /* Floating Wheel Notch Overlay */
+    .floating-wheel {
+      display: none;
+      position: relative;
+      background: #141417;
+      border: 1px solid #3A3A44;
+      border-radius: 18px;
+      padding: 10px 10px 8px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+      z-index: 20;
+    }
+    .floating-wheel.open {
+      display: block;
+      animation: floatNotchPop 0.28s var(--spring);
+    }
+    .wheel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 7px;
+      padding: 0 2px;
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .wheel-track {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      scroll-snap-type: x proximity;
+      padding: 4px 2px 6px;
+      scrollbar-width: none;
+    }
+    .wheel-track::-webkit-scrollbar { display: none; }
+    .wheel-pill {
+      flex: 0 0 auto;
+      scroll-snap-align: center;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      transition: transform 0.25s var(--spring), background 0.15s, border-color 0.15s;
+    }
+    .wheel-pill:active { transform: translateY(-3px) scale(1.04); }
+    .wheel-pill.active {
+      background: var(--accent);
+      color: var(--ink);
+      border-color: var(--accent);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+    }
+
+    .pad-top-row { display: flex; align-items: center; gap: 8px; }
+    .mode-switch {
+      display: flex;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 3px;
+      flex-shrink: 0;
+    }
+    .mode-switch button {
+      padding: 8px 13px;
+      border-radius: 11px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      transition: transform 0.26s var(--spring), background 0.15s, color 0.15s;
+    }
+    .mode-switch button.active-penalty {
+      background: var(--coral);
+      color: var(--ink);
+      transform: translateY(-1px);
+      box-shadow: 0 3px 10px rgba(232, 131, 92, 0.28);
+    }
+    .mode-switch button.active-reward {
+      background: var(--lime);
+      color: var(--ink);
+      transform: translateY(-1px);
+      box-shadow: 0 3px 10px rgba(226, 243, 166, 0.28);
+    }
+
+    .pad-display {
+      flex: 1;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 46px;
+      cursor: pointer;
+    }
+    .pad-display:active { border-color: var(--accent); }
+    .pad-reason-pill {
+      font-size: 12px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      max-width: 128px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .pad-reason-pill.empty {
+      color: var(--muted);
+      background: transparent;
+      border-color: transparent;
+      padding-left: 0;
+    }
+    .pad-value {
+      font-family: var(--font-mono);
+      font-size: 26px;
+      font-weight: 800;
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+    }
+    .pad-value.placeholder { color: var(--surface-3); }
+    .pad-value .unit { font-family: var(--font-sans); font-size: 14px; font-weight: 700; color: var(--muted); }
+
+    /* Optional Item & Note Row (Req 3 & 5) */
+    .pad-extras {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+    .mini-input {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 7px 10px;
+      font-size: 12px;
+      width: 100%;
+      color: var(--text);
+    }
+    .mini-input::placeholder { color: #5C5C66; }
+    .mini-input:focus { border-color: var(--accent); }
+
+    .freq-row { display: flex; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+    .freq-row:empty { display: none; }
+    .freq-chip {
+      flex: 0 0 auto;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--butter);
+      color: var(--ink);
+      transition: transform 0.22s var(--spring);
+    }
+    .freq-chip:active { transform: translateY(-3px) scale(0.95); }
+
+    .keypad { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .kbtn {
+      height: 50px;
+      border-radius: 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      position: relative;
+      transition: transform 0.22s var(--spring), background 0.15s, box-shadow 0.2s;
+    }
+    .kbtn:hover { transform: translateY(-1px); }
+    .kbtn:active { transform: translateY(1px) scale(0.93); background: var(--surface-3); }
+    .kbtn.hot-key { background: var(--butter); color: var(--ink); border-color: var(--butter); }
+    .kbtn.hot-key::after {
+      content: '';
+      position: absolute;
+      top: 6px; right: 6px;
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: var(--ink);
+      opacity: 0.55;
+    }
+    .kbtn.fn { font-family: var(--font-sans); font-size: 14px; font-weight: 700; color: var(--muted); background: var(--bg); }
+    .kbtn.submit {
+      grid-row: span 2;
+      height: auto;
+      background: var(--accent);
+      color: var(--ink);
+      border-color: transparent;
+      font-family: var(--font-sans);
+      font-size: 16px;
+      font-weight: 900;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.3);
+    }
+    .kbtn.submit.reward-mode { background: var(--lime); }
+
+    /* Fixed Tasks & Slider (Req 4) */
+    .task-list { display: flex; flex-direction: column; }
+    .task-row {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 11px 2px;
+      border-bottom: 1px solid var(--border);
+    }
+    .task-row:last-child { border-bottom: none; padding-bottom: 2px; }
+    .task-row:first-child { padding-top: 2px; }
+    .task-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .task-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; cursor: pointer; }
+    .task-check {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      border: 1.5px solid var(--surface-3);
+      background: var(--bg);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      color: transparent;
+      transition: transform 0.25s var(--spring), background 0.15s;
+    }
+    .task-check.done { background: var(--lime); border-color: var(--lime); color: var(--ink); }
+    .task-check.partial { background: rgba(245, 235, 145, 0.18); border-color: var(--butter); color: var(--butter); }
+    .task-check.missed { background: rgba(232, 131, 92, 0.18); border-color: var(--coral); color: var(--coral); }
+    .task-name { font-size: 15px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .task-name.done { color: var(--muted); text-decoration: line-through; }
+    .task-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+    .tbtn {
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      transition: transform 0.22s var(--spring), background 0.15s;
+    }
+    .tbtn:active { transform: translateY(-3px) scale(0.95); }
+    .tbtn.partial { color: var(--butter); border-color: rgba(245, 235, 145, 0.25); }
+    .tbtn.partial.active { background: var(--butter); color: var(--ink); }
+    .tbtn.missed { color: var(--coral); border-color: rgba(232, 131, 92, 0.28); }
+    .tbtn.missed.active { background: var(--coral); color: var(--ink); }
+    .tbtn.free-p { color: var(--coral); border-color: rgba(232, 131, 92, 0.35); }
+    .tbtn.free-r { color: var(--lime); border-color: rgba(226, 243, 166, 0.35); }
+    .tbtn.selected-target { background: var(--accent); color: var(--ink); border-color: var(--accent); }
+
+    /* Slider Lever Row (Req 4) */
+    .slider-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    .unit-slider {
+      flex: 1;
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 99px;
+      background: var(--surface-3);
+    }
+    .unit-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px; height: 20px;
+      border-radius: 50%;
+      background: var(--coral);
+      border: 2px solid var(--ink);
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.45);
+      transition: transform 0.15s var(--spring);
+    }
+    .unit-slider::-webkit-slider-thumb:active { transform: scale(1.18); }
+
+    /* Logs */
+    .log-list { display: flex; flex-direction: column; max-height: 360px; overflow-y: auto; }
+    .log-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 2px;
+      border-bottom: 1px solid var(--border);
+    }
+    .log-row:last-child { border-bottom: none; }
+    .log-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; cursor: pointer; }
+    .log-time { font-family: var(--font-mono); font-size: 11px; color: var(--muted); flex-shrink: 0; }
+    .log-text-wrap { min-width: 0; flex: 1; }
+    .log-reason { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .log-note { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .log-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .log-amt { font-family: var(--font-mono); font-size: 13px; font-weight: 700; padding: 3px 9px; border-radius: 999px; }
+    .log-amt.penalty { background: rgba(232, 131, 92, 0.14); color: var(--coral); }
+    .log-amt.reward { background: rgba(226, 243, 166, 0.14); color: var(--lime); }
+    .log-del { width: 26px; height: 26px; border-radius: 50%; color: var(--muted); display: grid; place-items: center; font-size: 15px; }
+    .log-del:hover, .log-del:active { background: var(--surface-3); color: var(--coral); }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .form-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    .input-field {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 14px;
+      width: 100%;
+    }
+    .input-field:focus { border-color: var(--accent); }
+
+    .weekday-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .wday-btn {
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 12px; font-weight: 700; color: var(--muted);
+      transition: transform 0.2s var(--spring);
+    }
+    .wday-btn.active { background: var(--accent); color: var(--ink); border-color: var(--accent); transform: translateY(-2px); }
+
+    .check-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--ink);
+      font-weight: 900;
+      font-size: 14px;
+      padding: 11px 18px;
+      border-radius: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.22s var(--spring);
+    }
+    .btn-primary:active { transform: translateY(-2px) scale(0.96); }
+
+    .btn-ghost {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 13px;
+      padding: 9px 14px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.2s var(--spring);
+    }
+    .btn-ghost:active { transform: translateY(-2px); background: var(--surface-3); }
+
+    .manage-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .manage-row:last-child { border-bottom: none; }
+
+    .icon-btn {
+      width: 30px; height: 30px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+      transition: transform 0.2s var(--spring);
+    }
+    .icon-btn:active { transform: translateY(-2px); background: var(--surface-3); color: var(--text); }
+
+    /* Stats */
+    .range-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .range-controls input[type="date"] {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 10px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color-scheme: dark;
+    }
+
+    .chart-box { background: var(--surface-2); border-radius: 18px; padding: 16px; margin-top: 12px; }
+    .chart-bars { display: flex; align-items: flex-end; gap: 8px; height: 142px; padding-top: 16px; overflow-x: auto; }
+    .bar-col { flex: 1 0 26px; max-width: 40px; display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; justify-content: flex-end; }
+    .bar-track { width: 9px; flex: 1; background: rgba(255, 255, 255, 0.05); border-radius: 99px; display: flex; align-items: flex-end; overflow: hidden; }
+    .bar-fill { width: 100%; background: var(--lavender); border-radius: 99px; min-height: 2px; transition: height 0.3s ease; }
+    .bar-lbl { font-family: var(--font-mono); font-size: 10px; color: var(--muted); text-align: center; line-height: 1.25; }
+
+    .swatch-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .swatch { width: 28px; height: 28px; border-radius: 50%; border: 2px solid transparent; transition: transform 0.2s var(--spring); }
+    .swatch.active { border-color: #fff; transform: scale(1.14); }
+
+    /* Mobile Bottom Nav with Floating Notch */
+    .bottom-nav {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      background: rgba(20, 20, 23, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      padding: 8px 18px calc(8px + var(--safe-bottom));
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      z-index: 50;
+    }
+    .bnav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 500;
+      padding: 4px 10px;
+      position: relative;
+      transition: transform 0.28s var(--spring), color 0.15s;
+    }
+    .bnav-btn.active { color: var(--text); transform: translateY(-3px); }
+    .bnav-btn.active::before {
+      content: '';
+      position: absolute;
+      top: -8px;
+      width: 22px;
+      height: 3px;
+      border-radius: 99px;
+      background: var(--accent);
+      animation: floatNotchPop 0.3s var(--spring);
+    }
+    .bnav-btn svg { width: 21px; height: 21px; stroke-width: 1.8; }
+
+    .bnav-center {
+      width: 50px; height: 50px;
+      border-radius: 50%;
+      background: var(--surface-2);
+      border: 1px solid #3A3A42;
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      margin-top: -24px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+      transition: transform 0.28s var(--spring), background 0.15s;
+    }
+    .bnav-center:active { transform: translateY(-5px) scale(0.92); background: var(--accent); color: var(--ink); }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 18px;
+      width: 100%;
+      max-width: 480px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      animation: floatNotchPop 0.25s var(--spring);
+    }
+    .canvas-preview { width: 100%; height: auto; border-radius: 18px; display: block; border: 1px solid var(--border); }
+
+    .toast {
+      position: fixed;
+      top: 16px; left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      background: var(--surface-3);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.2s var(--spring);
+      z-index: 200;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+    }
+    .toast.show { opacity: 1; pointer-events: auto; transform: translateX(-50%) translateY(0); }
+    .toast-undo { color: var(--butter); font-weight: 900; }
+
+    .empty-msg { text-align: center; color: var(--muted); font-size: 13px; padding: 18px 0; font-family: var(--font-mono); }
+
+    @media (min-width: 860px) {
+      .app { padding: 20px 28px 36px; }
+      .desktop-nav { display: flex; }
+      .bottom-nav { display: none; }
+      .workspace { grid-template-columns: 1.15fr 0.85fr; align-items: start; gap: 18px; }
+      .sticky-col { position: sticky; top: 18px; }
+      .kbtn { height: 54px; font-size: 21px; }
+      .two-col-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand-group">
+        <div class="brand" id="manual-sync-btn" title="點擊立即同步">
+          <span>豆豆</span>
+          <span id="sync-dot" class="sync-dot"></span>
+        </div>
+        <nav class="desktop-nav" id="desktop-nav">
+          <button data-view="home" class="active">登記</button>
+          <button data-view="tasks">事項</button>
+          <button data-view="stats">統計</button>
+          <button data-view="students">學員</button>
+        </nav>
+      </div>
+
+      <div class="date-pill">
+        <button id="prev-day" aria-label="前一天">‹</button>
+        <div class="date-input-wrap">
+          <span id="date-label">----/--/--</span>
+          <input type="date" id="date-picker" />
+        </div>
+        <button id="next-day" aria-label="後一天">›</button>
+      </div>
+    </header>
+
+    <div class="student-bar" id="student-bar"></div>
+
+    <!-- VIEW 1: HOME -->
+    <section class="view active" id="view-home">
+      <div class="workspace">
+        <div class="col-stack">
+          <!-- Hero Card -->
+          <div class="hero-card" id="hero-card">
+            <div class="hero-main-row">
+              <div class="hero-left">
+                <div class="hero-meta">
+                  <button class="hero-tag clickable" id="hero-period-toggle">單日 ▾</button>
+                  <span class="hero-tag" id="hero-weekday">---</span>
+                  <span class="hero-tag" id="hero-progress">0/0 完成</span>
+                </div>
+                <div class="hero-name" id="hero-name">---</div>
+              </div>
+
+              <button class="hero-total-btn" id="open-export-btn">
+                <div class="hero-verb" id="hero-verb">拋棄</div>
+                <div class="hero-total-num">
+                  <span id="hero-total">0</span>
+                  <span class="hero-total-unit">豆</span>
+                </div>
+                <div class="hero-total-sub">
+                  <span id="hero-np">-0+0</span>
+                  <span>↗</span>
+                </div>
+              </button>
+            </div>
+
+            <!-- Hero Period Switcher (Req 1註) -->
+            <div class="hero-period-bar" id="hero-period-bar">
+              <button class="hp-btn active" data-hp="day">單日</button>
+              <button class="hp-btn" data-hp="7d">近7日</button>
+              <button class="hp-btn" data-hp="month">本月</button>
+              <button class="hp-btn" data-hp="custom">自訂</button>
+              <div id="hp-custom-dates" style="display:none;align-items:center;gap:4px;">
+                <input type="date" class="hp-date" id="hp-start" />
+                <span>~</span>
+                <input type="date" class="hp-date" id="hp-end" />
+              </div>
+            </div>
+          </div>
+
+          <div id="mobile-pad-slot"></div>
+
+          <!-- Fixed Tasks -->
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">
+                <span>固定事項</span>
+                <span class="mono-badge" id="today-task-count">0</span>
+              </div>
+              <button class="mono-badge" id="toggle-all-tasks" style="cursor:pointer;">僅今日</button>
+            </div>
+            <div class="task-list" id="today-task-list"></div>
+          </div>
+
+          <!-- Logs -->
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">
+                <span>當日紀錄</span>
+                <span class="mono-badge" id="today-log-count">0</span>
+              </div>
+            </div>
+            <div class="log-list" id="today-log-list"></div>
+          </div>
+        </div>
+
+        <!-- Numpad Column -->
+        <div class="col-stack sticky-col" id="desktop-pad-slot">
+          <div class="card numpad-panel" id="numpad-card">
+            <!-- Floating Wheel for 常設按鈕 (Req 6 & 9) -->
+            <div class="floating-wheel" id="floating-wheel">
+              <div class="wheel-head">
+                <span id="wheel-title">選擇常設按鈕</span>
+                <button id="close-wheel-btn" style="color:var(--muted);font-size:13px;">✕</button>
+              </div>
+              <div class="wheel-track" id="wheel-track"></div>
+            </div>
+
+            <div class="pad-top-row">
+              <div class="mode-switch">
+                <button id="mode-penalty" class="active-penalty">罰</button>
+                <button id="mode-reward">賞</button>
+              </div>
+              <div class="pad-display" id="pad-display">
+                <span class="pad-reason-pill empty" id="pad-reason-pill">日常罰</span>
+                <div class="pad-value placeholder" id="pad-value-box">
+                  <span id="pad-digits">0</span>
+                  <span class="unit">豆</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Optional Item + Note (Req 3 & 5) -->
+            <div class="pad-extras">
+              <input type="text" class="mini-input" id="pad-custom-item" placeholder="項目 (選填)" />
+              <input type="text" class="mini-input" id="pad-note" placeholder="註記 (選填，套用於下一筆)" />
+            </div>
+
+            <div class="freq-row" id="freq-chips"></div>
+
+            <div class="keypad" id="keypad">
+              <button class="kbtn" data-key="7">7</button>
+              <button class="kbtn" data-key="8">8</button>
+              <button class="kbtn" data-key="9">9</button>
+              <button class="kbtn fn" id="key-back">⌫</button>
+
+              <button class="kbtn" data-key="4">4</button>
+              <button class="kbtn" data-key="5">5</button>
+              <button class="kbtn" data-key="6">6</button>
+              <button class="kbtn fn" id="key-clear">歸零</button>
+
+              <button class="kbtn" data-key="1">1</button>
+              <button class="kbtn" data-key="2">2</button>
+              <button class="kbtn" data-key="3">3</button>
+              <button class="kbtn submit" id="key-submit">登記</button>
+
+              <button class="kbtn" data-key="0">0</button>
+              <button class="kbtn" data-key=".">.</button>
+              <button class="kbtn fn" id="key-double">00</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: TASKS, PRESET BUTTONS & PACKS -->
+    <section class="view" id="view-tasks">
+      <div class="two-col-grid">
+        <div class="col-stack">
+          <!-- Fixed Task Form -->
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title"><span id="task-form-title">新增固定事項</span></div>
+              <button class="mono-badge" id="task-cancel-edit" style="display:none;cursor:pointer;">取消</button>
+            </div>
+            <div class="form-grid">
+              <input type="text" class="input-field" id="t-title" placeholder="事項名稱" />
+              <div class="mode-switch" style="width:fit-content;">
+                <button id="t-mode-preset" style="background:var(--accent);color:var(--ink);">預設罰數</button>
+                <button id="t-mode-free">自由賞罰</button>
+              </div>
+              <div id="t-preset-fields" style="display:flex;flex-direction:column;gap:8px;">
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                  <div>
+                    <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">未完成 (豆)</div>
+                    <input type="number" step="0.5" min="0" class="input-field" id="t-partial" value="1" />
+                  </div>
+                  <div>
+                    <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">沒進行 / 單位基準 (豆)</div>
+                    <input type="number" step="0.5" min="0" class="input-field" id="t-missed" value="1" />
+                  </div>
+                </div>
+                <label class="check-pill">
+                  <input type="checkbox" id="t-use-slider" />
+                  <span>開啟拉把（0.5 單位起，最高</span>
+                  <input type="number" min="1" max="20" value="5" id="t-slider-max" style="width:46px;background:var(--surface-2);border:1px solid var(--border);border-radius:6px;padding:2px 6px;text-align:center;" onclick="event.stopPropagation();" />
+                  <span>單位）</span>
+                </label>
+              </div>
+              <div>
+                <div style="font-size:11px;color:var(--muted);margin-bottom:6px;">出現星期</div>
+                <div class="weekday-row" id="t-weekdays">
+                  <button class="wday-btn active" data-day="1">一</button>
+                  <button class="wday-btn active" data-day="2">二</button>
+                  <button class="wday-btn active" data-day="3">三</button>
+                  <button class="wday-btn active" data-day="4">四</button>
+                  <button class="wday-btn active" data-day="5">五</button>
+                  <button class="wday-btn" data-day="6">六</button>
+                  <button class="wday-btn" data-day="0">日</button>
+                </div>
+              </div>
+              <button class="btn-primary" id="save-task-btn">儲存固定事項</button>
+            </div>
+          </div>
+
+          <!-- 常設按鈕 Management (Req 6) -->
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title"><span>常設按鈕 (浮動滾輪)</span></div>
+            </div>
+            <div class="form-grid">
+              <div style="display:flex;gap:8px;">
+                <input type="text" class="input-field" id="pbtn-title" placeholder="例如：忘記cmb、遲到" />
+                <select id="pbtn-type" class="input-field" style="width:92px;flex-shrink:0;">
+                  <option value="penalty">罰</option>
+                  <option value="reward">賞</option>
+                  <option value="both">通用</option>
+                </select>
+                <button class="btn-primary" id="add-pbtn-btn" style="flex-shrink:0;padding:10px 14px;">+</button>
+              </div>
+              <div id="manage-pbtn-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-stack">
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title"><span id="manage-tasks-owner">事項排序與設定</span></div>
+              <button class="btn-ghost" id="open-apply-modal" style="padding:5px 10px;font-size:12px;">套裝套用</button>
+            </div>
+            <div id="manage-task-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title"><span>已存套裝</span></div>
+              <button class="btn-ghost" id="save-pack-btn" style="padding:5px 10px;font-size:12px;">+ 存為套裝</button>
+            </div>
+            <div id="pack-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: RANGE STATS (Req 1, 2, 7) -->
+    <section class="view" id="view-stats">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title"><span>區間合計查詢</span></div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="mono-badge" data-range="7" style="cursor:pointer;">近7日</button>
+            <button class="mono-badge" data-range="30" style="cursor:pointer;">近30日</button>
+            <button class="mono-badge" data-range="month" style="cursor:pointer;">本月</button>
+            <button class="btn-primary" id="open-stats-export-btn" style="padding:4px 12px;font-size:12px;">表單 / 下載</button>
+          </div>
+        </div>
+
+        <div class="range-controls">
+          <input type="date" id="range-start" />
+          <span style="color:var(--muted);">~</span>
+          <input type="date" id="range-end" />
+          <select id="range-student" class="input-field" style="width:auto;min-width:110px;">
+            <option value="__current__">當前學員</option>
+            <option value="__all__">全部學員</option>
+          </select>
+          <button class="btn-primary" id="run-range-btn" style="padding:9px 16px;">查詢</button>
+        </div>
+
+        <div class="chart-box">
+          <div style="display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+            <div>
+              <div style="font-size:12px;color:var(--muted);" id="range-period-label">---</div>
+              <div style="font-family:var(--font-mono);font-size:32px;font-weight:800;" id="range-total-display">拋棄 0 豆</div>
+            </div>
+            <div style="font-family:var(--font-mono);font-size:14px;font-weight:700;color:var(--muted);" id="range-sub-display">-0+0</div>
+          </div>
+          <div class="chart-bars" id="range-chart-bars"></div>
+        </div>
+
+        <div id="range-student-breakdown" style="margin-top:14px;"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: STUDENTS & CLOUD SYNC -->
+    <section class="view" id="view-students">
+      <div class="two-col-grid">
+        <div class="col-stack">
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title"><span id="student-form-title">新增學員</span></div>
+              <button class="mono-badge" id="student-cancel-edit" style="display:none;cursor:pointer;">取消</button>
+            </div>
+            <div class="form-grid">
+              <input type="text" class="input-field" id="s-name" placeholder="學員姓名" />
+              <div>
+                <div style="font-size:11px;color:var(--muted);margin-bottom:8px;">代表色</div>
+                <div class="swatch-row" id="s-swatches"></div>
+              </div>
+              <button class="btn-primary" id="save-student-btn">儲存學員</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title"><span>Google 試算表雲端同步</span></div>
+              <span class="mono-badge" id="cloud-status-badge">已連線</span>
+            </div>
+            <div class="form-grid">
+              <input type="url" class="input-field" id="cloud-url-input" placeholder="Apps Script 網址" style="font-family:var(--font-mono);font-size:12px;" />
+              <div style="display:flex;gap:8px;">
+                <button class="btn-primary" id="save-cloud-btn" style="flex:1;">連接同步</button>
+                <button class="btn-ghost" id="export-json-btn">備份</button>
+                <button class="btn-ghost" id="import-json-btn">還原</button>
+                <input type="file" id="import-file" accept=".json" style="display:none;" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title"><span>學員列表</span></div>
+          </div>
+          <div id="manage-student-list"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Mobile Bottom Nav -->
+  <nav class="bottom-nav" id="bottom-nav">
+    <button class="bnav-btn active" data-view="home">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>
+      <span>登記</span>
+    </button>
+    <button class="bnav-btn" data-view="tasks">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2m-6 9 2 2 4-4"/></svg>
+      <span>事項</span>
+    </button>
+    <button class="bnav-center" id="bnav-quick-btn" aria-label="快速登記">
+      <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M12 5v14M5 12h14"/></svg>
+    </button>
+    <button class="bnav-btn" data-view="stats">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 20V10m6 10V4m6 16v-7m4 7v-4"/></svg>
+      <span>統計</span>
+    </button>
+    <button class="bnav-btn" data-view="students">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2m8-10a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm13 10v-2a4 4 0 0 0-3-3.87m-4-12a4 4 0 0 1 0 7.75"/></svg>
+      <span>學員</span>
+    </button>
+  </nav>
+
+  <!-- Modal: Export Card -->
+  <div class="modal-backdrop" id="export-modal">
+    <div class="modal-box">
+      <div class="card-head" style="margin-bottom:0;">
+        <div class="card-title"><span id="export-modal-title">表單圖片</span></div>
+        <button class="icon-btn" id="close-export-modal">✕</button>
+      </div>
+      <canvas id="export-canvas" class="canvas-preview"></canvas>
+      <button class="btn-primary" id="download-img-btn">下載圖片</button>
+    </div>
+  </div>
+
+  <!-- Modal: Apply Pack -->
+  <div class="modal-backdrop" id="apply-modal">
+    <div class="modal-box">
+      <div class="card-head" style="margin-bottom:0;">
+        <div class="card-title"><span>套用事項至其他學員</span></div>
+        <button class="icon-btn" id="close-apply-modal">✕</button>
+      </div>
+      <div id="apply-student-checks" style="display:flex;flex-direction:column;gap:8px;"></div>
+      <button class="btn-primary" id="confirm-apply-btn">確認套用</button>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast">
+    <span id="toast-msg"></span>
+    <button class="toast-undo" id="toast-undo" style="display:none;">復原</button>
+  </div>
+
+  <script>
+    const DEFAULT_CLOUD_URL = "https://script.google.com/macros/s/AKfycbwrQlE0Z33PdYwK1SvfYwMMgosEdoLrSNRxaWlfMXo9MkHvzQr3GEusGg2TkgnObasR/exec";
+
+    const PALETTE = [
+      { id: 'sky', hex: '#A4C7D4' },
+      { id: 'butter', hex: '#F5EB91' },
+      { id: 'lime', hex: '#E2F3A6' },
+      { id: 'lavender', hex: '#B2A4EA' },
+      { id: 'coral', hex: '#EA9171' },
+      { id: 'mint', hex: '#97DFD6' }
+    ];
+    const WEEKDAYS_SHORT = ['日', '一', '二', '三', '四', '五', '六'];
+    const STORAGE_KEY = 'doudou_records_v2';
+    const CLOUD_URL_KEY = 'doudou_cloud_url';
+
+    const $ = (id) => document.getElementById(id);
+    const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+
+    const fmtNum = (n) => {
+      const r = Math.round((Number(n) || 0) * 100) / 100;
+      return Number.isInteger(r) ? String(r) : String(r);
+    };
+
+    const todayStr = () => {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    };
+
+    const shiftDate = (str, delta) => {
+      const [y, m, d] = str.split('-').map(Number);
+      const dt = new Date(y, m - 1, d + delta);
+      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+    };
+
+    const getWeekday = (str) => {
+      const [y, m, d] = str.split('-').map(Number);
+      return new Date(y, m - 1, d).getDay();
+    };
+
+    const fmtDateW = (str) => `${str.replace(/-/g, '/')}(${WEEKDAYS_SHORT[getWeekday(str)]})`;
+
+    const esc = (str) => String(str || '').replace(/[&<>"']/g, m => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[m]));
+
+    function hopEl(el) {
+      if (!el) return;
+      el.classList.remove('hop');
+      void el.offsetWidth;
+      el.classList.add('hop');
+    }
+
+    // Local Store
+    let recordMap = {};
+    try { recordMap = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch { recordMap = {}; }
+
+    const state = {
+      view: 'home',
+      date: todayStr(),
+      heroPeriod: 'day', // 'day' | '7d' | 'month' | 'custom'
+      heroStart: shiftDate(todayStr(), -6),
+      heroEnd: todayStr(),
+      currentStudentId: localStorage.getItem('doudou_cur_student') || null,
+      cloudUrl: localStorage.getItem(CLOUD_URL_KEY) || DEFAULT_CLOUD_URL,
+      showAllTasksToday: false,
+      padValue: '',
+      padMode: 'penalty',
+      padTarget: null, // { id, title, isPresetBtn }
+      wheelOpen: false,
+      lastTap: { key: null, time: 0, wasEmpty: false },
+      editingTaskId: null,
+      editingStudentId: null,
+      selectedColor: PALETTE[0].hex,
+      applySourceItems: null,
+      syncing: false,
+      sliderValues: {},
+      exportDownloadName: '豆豆.png'
+    };
+
+    const listByKind = (kind) => Object.values(recordMap)
+      .filter(r => r.kind === kind && !r.deleted && r.data)
+      .map(r => r.data);
+
+    const getStudents = () => listByKind('student').sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
+    const getTasks = (sid = state.currentStudentId) => listByKind('task')
+      .filter(t => t.studentId === sid)
+      .sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
+    const getPresetBtns = () => listByKind('preset_btn').sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
+    const getPacks = () => listByKind('pack');
+
+    const getRangeLogs = (sid, start, end) => listByKind('log')
+      .filter(l => (!sid || l.studentId === sid) && l.date >= start && l.date <= end)
+      .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+
+    const getDayLogs = (sid = state.currentStudentId, date = state.date) => getRangeLogs(sid, date, date);
+
+    const getDayStatuses = (sid = state.currentStudentId, date = state.date) => {
+      const rec = recordMap[`status_${date}_${sid}`];
+      return (rec && !rec.deleted && rec.data?.statuses) ? rec.data.statuses : {};
+    };
+    const getNumFreq = () => {
+      const rec = recordMap['stats_num_freq'];
+      return (rec && !rec.deleted && rec.data?.counts) ? rec.data.counts : {};
+    };
+
+    function saveLocalMap() { localStorage.setItem(STORAGE_KEY, JSON.stringify(recordMap)); }
+
+    function ensureSeed() {
+      if (getStudents().length === 0) {
+        const def = { id: 'stu_default_1', name: '學員 A', color: PALETTE[0].hex, order: 0, createdAt: Date.now() };
+        recordMap[def.id] = { id: def.id, kind: 'student', updatedAt: 1, deleted: false, data: def, dirty: true };
+        saveLocalMap();
+      }
+      if (getPresetBtns().length === 0 && !localStorage.getItem('doudou_pbtn_seeded')) {
+        localStorage.setItem('doudou_pbtn_seeded', '1');
+        const p1 = { id: 'pbtn_default_1', title: '忘記cmb', type: 'penalty', order: 0 };
+        recordMap[p1.id] = { id: p1.id, kind: 'preset_btn', updatedAt: 1, deleted: false, data: p1, dirty: true };
+        saveLocalMap();
+      }
+      const list = getStudents();
+      if (!state.currentStudentId || !list.some(s => s.id === state.currentStudentId)) {
+        state.currentStudentId = list[0]?.id || null;
+        if (state.currentStudentId) localStorage.setItem('doudou_cur_student', state.currentStudentId);
+      }
+    }
+
+    function upsertRecord(id, kind, data, deleted = false) {
+      const item = { id, kind, updatedAt: Date.now(), deleted, data: deleted ? null : data, dirty: true };
+      recordMap[id] = item;
+      saveLocalMap();
+      if (state.cloudUrl) pushRecords([item]);
+    }
+
+    function batchUpsert(items) {
+      const now = Date.now();
+      const packed = items.map((it, idx) => {
+        const item = { id: it.id, kind: it.kind, updatedAt: now + idx, deleted: !!it.deleted, data: it.deleted ? null : it.data, dirty: true };
+        recordMap[item.id] = item;
+        return item;
+      });
+      saveLocalMap();
+      if (state.cloudUrl) pushRecords(packed);
+    }
+
+    function setSyncUI(status) {
+      $('sync-dot').className = 'sync-dot ' + status;
+      const badge = $('cloud-status-badge');
+      if (badge) badge.textContent = status === 'online' ? '已同步' : status === 'syncing' ? '同步中' : state.cloudUrl ? '離線' : '僅本機';
+    }
+
+    async function pushRecords(items) {
+      if (!state.cloudUrl || items.length === 0) return;
+      setSyncUI('syncing');
+      try {
+        const res = await fetch(state.cloudUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ items: items.map(({ id, kind, updatedAt, deleted, data }) => ({ id, kind, updatedAt, deleted, data })) })
+        });
+        const json = await res.json();
+        if (json.ok) {
+          items.forEach(it => { if (recordMap[it.id] && recordMap[it.id].updatedAt === it.updatedAt) recordMap[it.id].dirty = false; });
+          saveLocalMap();
+          setSyncUI('online');
+        } else setSyncUI('offline');
+      } catch { setSyncUI('offline'); }
+    }
+
+    async function syncCloud() {
+      if (!state.cloudUrl) { setSyncUI(''); return; }
+      if (state.syncing) return;
+      state.syncing = true;
+      setSyncUI('syncing');
+      try {
+        const dirtyItems = Object.values(recordMap).filter(r => r.dirty);
+        if (dirtyItems.length > 0) await pushRecords(dirtyItems);
+        const res = await fetch(state.cloudUrl + (state.cloudUrl.includes('?') ? '&' : '?') + 't=' + Date.now());
+        const json = await res.json();
+        if (json.ok && Array.isArray(json.items)) {
+          let changed = false;
+          json.items.forEach(remote => {
+            const local = recordMap[remote.id];
+            if (!local || remote.updatedAt > local.updatedAt) {
+              recordMap[remote.id] = { ...remote, dirty: false };
+              changed = true;
+            }
+          });
+          if (changed) { saveLocalMap(); ensureSeed(); renderAll(); }
+          setSyncUI('online');
+        } else setSyncUI('offline');
+      } catch { setSyncUI('offline'); }
+      finally { state.syncing = false; }
+    }
+
+    let toastTimer = null;
+    function showToast(msg, undoFn = null) {
+      const t = $('toast');
+      $('toast-msg').textContent = msg;
+      const u = $('toast-undo');
+      if (undoFn) {
+        u.style.display = 'inline';
+        u.onclick = () => { undoFn(); t.classList.remove('show'); };
+      } else u.style.display = 'none';
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 3600);
+    }
+
+    function placePad() {
+      const isDesktop = window.innerWidth >= 860;
+      const padCard = $('numpad-card');
+      const target = isDesktop ? $('desktop-pad-slot') : $('mobile-pad-slot');
+      if (padCard.parentElement !== target) target.appendChild(padCard);
+    }
+    window.addEventListener('resize', placePad);
+    placePad();
+
+    function switchView(view) {
+      state.view = view;
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      $(`view-${view}`).classList.add('active');
+      document.querySelectorAll('[data-view]').forEach(b => {
+        const isAct = b.dataset.view === view;
+        b.classList.toggle('active', isAct);
+        if (isAct) hopEl(b);
+      });
+      if (view === 'stats') runRangeQuery();
+      renderAll();
+    }
+    document.querySelectorAll('[data-view]').forEach(btn => btn.addEventListener('click', () => switchView(btn.dataset.view)));
+
+    $('bnav-quick-btn').addEventListener('click', (e) => {
+      hopEl(e.currentTarget);
+      if (state.view !== 'home') switchView('home');
+      if (state.padValue) submitPad();
+      else $('numpad-card').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+
+    $('manual-sync-btn').onclick = () => {
+      if (state.cloudUrl) { syncCloud(); showToast('同步中...'); }
+      else switchView('students');
+    };
+
+    function setDate(newDate) { state.date = newDate; renderAll(); }
+    $('prev-day').onclick = () => setDate(shiftDate(state.date, -1));
+    $('next-day').onclick = () => setDate(shiftDate(state.date, 1));
+    $('date-picker').onchange = (e) => { if (e.target.value) setDate(e.target.value); };
+
+    // Totals Logic (Req 1): "拋棄?豆" / "贏得?豆" + "-penalty+reward"
+    function calcTotals(logs) {
+      let penalty = 0, reward = 0;
+      logs.forEach(l => {
+        if (l.type === 'reward') reward += Number(l.amount) || 0;
+        else penalty += Number(l.amount) || 0;
+      });
+      penalty = Math.round(penalty * 100) / 100;
+      reward = Math.round(reward * 100) / 100;
+      const diff = Math.round((reward - penalty) * 100) / 100;
+      const verb = diff > 0 ? '贏得' : '拋棄';
+      const absNet = Math.abs(diff);
+      return {
+        penalty,
+        reward,
+        diff, // positive = won, negative/zero = discarded
+        verb,
+        absNet,
+        headline: `${verb} ${fmtNum(absNet)} 豆`,
+        npText: `-${fmtNum(penalty)}+${fmtNum(reward)}`
+      };
+    }
+
+    // Hero Period Helpers (Req 1註)
+    function getHeroRange() {
+      const end = state.date;
+      if (state.heroPeriod === 'day') return { start: end, end, label: fmtDateW(end) };
+      if (state.heroPeriod === '7d') {
+        const s = shiftDate(end, -6);
+        return { start: s, end, label: `${fmtDateW(s)} ~ ${fmtDateW(end)}` };
+      }
+      if (state.heroPeriod === 'month') {
+        const s = end.slice(0, 8) + '01';
+        return { start: s, end, label: `${fmtDateW(s)} ~ ${fmtDateW(end)}` };
+      }
+      return {
+        start: state.heroStart,
+        end: state.heroEnd,
+        label: `${fmtDateW(state.heroStart)} ~ ${fmtDateW(state.heroEnd)}`
+      };
+    }
+
+    $('hero-period-toggle').onclick = () => {
+      $('hero-period-bar').classList.toggle('open');
+      hopEl($('hero-period-toggle'));
+    };
+
+    document.querySelectorAll('[data-hp]').forEach(btn => {
+      btn.onclick = () => {
+        state.heroPeriod = btn.dataset.hp;
+        document.querySelectorAll('[data-hp]').forEach(b => b.classList.toggle('active', b === btn));
+        $('hp-custom-dates').style.display = state.heroPeriod === 'custom' ? 'flex' : 'none';
+        if (state.heroPeriod === 'custom') {
+          $('hp-start').value = state.heroStart;
+          $('hp-end').value = state.heroEnd;
+        }
+        hopEl(btn);
+        renderHome();
+      };
+    });
+    $('hp-start').onchange = (e) => { if (e.target.value) { state.heroStart = e.target.value; renderHome(); } };
+    $('hp-end').onchange = (e) => { if (e.target.value) { state.heroEnd = e.target.value; renderHome(); } };
+
+    // Core Logging
+    function addLog({ type, amount, reason, taskId = null, statusType = null, note = '' }) {
+      const amt = Math.round((Number(amount) || 0) * 100) / 100;
+      if (!state.currentStudentId || amt <= 0) return;
+
+      const typedNote = $('pad-note').value.trim();
+      const finalNote = note || typedNote;
+
+      const id = 'log_' + uid();
+      const entry = {
+        id,
+        studentId: state.currentStudentId,
+        date: state.date,
+        timestamp: Date.now(),
+        type,
+        amount: amt,
+        reason: reason || (type === 'penalty' ? '日常罰' : '日常賞'),
+        note: finalNote,
+        taskId,
+        statusType
+      };
+
+      const batch = [{ id, kind: 'log', data: entry }];
+      if (taskId && statusType) {
+        const sidKey = `status_${state.date}_${state.currentStudentId}`;
+        const statuses = { ...getDayStatuses(), [taskId]: statusType };
+        batch.push({ id: sidKey, kind: 'status', data: { studentId: state.currentStudentId, date: state.date, statuses } });
+      }
+
+      const freq = { ...getNumFreq() };
+      const k = fmtNum(amt);
+      freq[k] = (freq[k] || 0) + 1;
+      batch.push({ id: 'stats_num_freq', kind: 'freq', data: { counts: freq } });
+
+      batchUpsert(batch);
+      if (!note && typedNote) $('pad-note').value = '';
+      renderHome();
+      renderNumpad();
+      showToast(`${type === 'penalty' ? '罰' : '賞'} ${k} 豆 · ${entry.reason}`);
+    }
+
+    function deleteLog(logId) {
+      const rec = recordMap[logId];
+      if (!rec || rec.deleted) return;
+      const backup = { ...rec.data };
+      upsertRecord(logId, 'log', null, true);
+      renderHome();
+      showToast(`已刪除 ${fmtNum(backup.amount)} 豆`, () => {
+        upsertRecord(logId, 'log', backup, false);
+        renderHome();
+      });
+    }
+
+    function toggleTaskStatus(taskId, status) {
+      const statuses = { ...getDayStatuses() };
+      if (statuses[taskId] === status) delete statuses[taskId];
+      else statuses[taskId] = status;
+      upsertRecord(`status_${state.date}_${state.currentStudentId}`, 'status', {
+        studentId: state.currentStudentId, date: state.date, statuses
+      });
+      renderHome();
+    }
+
+    // Floating Wheel (Req 6 & 9)
+    function renderWheel() {
+      const track = $('wheel-track');
+      track.innerHTML = '';
+      const modeLabel = state.padMode === 'penalty' ? '日常罰' : '日常賞';
+      $('wheel-title').textContent = state.padMode === 'penalty' ? '常設罰按鈕' : '常設賞按鈕';
+
+      const defPill = document.createElement('button');
+      defPill.className = 'wheel-pill' + (!state.padTarget ? ' active' : '');
+      defPill.textContent = modeLabel;
+      defPill.onclick = () => {
+        state.padTarget = null;
+        state.wheelOpen = false;
+        hopEl(defPill);
+        renderNumpad();
+      };
+      track.appendChild(defPill);
+
+      const btns = getPresetBtns().filter(b => b.type === 'both' || b.type === state.padMode);
+      btns.forEach(b => {
+        const p = document.createElement('button');
+        p.className = 'wheel-pill' + (state.padTarget?.id === b.id ? ' active' : '');
+        p.textContent = b.title;
+        p.onclick = () => {
+          state.padTarget = { id: b.id, title: b.title, isPresetBtn: true };
+          state.wheelOpen = false;
+          hopEl(p);
+          renderNumpad();
+        };
+        track.appendChild(p);
+      });
+    }
+
+    function openWheel() {
+      state.wheelOpen = true;
+      renderWheel();
+      $('floating-wheel').classList.add('open');
+    }
+    function closeWheel() {
+      state.wheelOpen = false;
+      $('floating-wheel').classList.remove('open');
+    }
+    $('close-wheel-btn').onclick = closeWheel;
+
+    // Numpad
+    function submitPad() {
+      const val = parseFloat(state.padValue);
+      if (!val || val <= 0) return;
+      const customItem = $('pad-custom-item').value.trim();
+      const reason = state.padTarget
+        ? state.padTarget.title
+        : (customItem || (state.padMode === 'penalty' ? '日常罰' : '日常賞'));
+      const taskId = (state.padTarget && !state.padTarget.isPresetBtn) ? state.padTarget.id : null;
+      const statusType = taskId ? (state.padMode === 'penalty' ? 'missed' : 'done') : null;
+
+      addLog({ type: state.padMode, amount: val, reason, taskId, statusType });
+      state.padValue = '';
+      state.padTarget = null;
+      $('pad-custom-item').value = '';
+      state.lastTap = { key: null, time: 0, wasEmpty: false };
+      closeWheel();
+      renderNumpad();
+    }
+
+    function pressDigit(d) {
+      if (state.wheelOpen) closeWheel();
+      const now = Date.now();
+      const lt = state.lastTap;
+      if (d !== '.' && lt.key === d && (now - lt.time) < 330 && lt.wasEmpty) {
+        state.padValue = d;
+        submitPad();
+        return;
+      }
+      const wasEmpty = state.padValue === '';
+      if (d === '.') {
+        if (!state.padValue.includes('.')) {
+          state.padValue = state.padValue === '' ? '0.' : state.padValue + '.';
+        }
+      } else if (state.padValue.length < 5) {
+        state.padValue = state.padValue === '0' ? d : (state.padValue + d);
+      }
+      state.lastTap = { key: d, time: now, wasEmpty };
+      renderNumpad();
+    }
+
+    $('keypad').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-key]');
+      if (btn) { hopEl(btn); pressDigit(btn.dataset.key); }
+    });
+    $('key-back').onclick = (e) => {
+      hopEl(e.currentTarget);
+      state.padValue = state.padValue.slice(0, -1);
+      state.lastTap = { key: null, time: 0, wasEmpty: false };
+      renderNumpad();
+    };
+    $('key-clear').onclick = (e) => {
+      hopEl(e.currentTarget);
+      state.padValue = '';
+      state.padTarget = null;
+      $('pad-custom-item').value = '';
+      $('pad-note').value = '';
+      state.lastTap = { key: null, time: 0, wasEmpty: false };
+      renderNumpad();
+    };
+    $('key-double').onclick = (e) => {
+      hopEl(e.currentTarget);
+      if (state.padValue && state.padValue !== '0' && !state.padValue.includes('.') && state.padValue.length <= 2) {
+        state.padValue += '00';
+        renderNumpad();
+      }
+    };
+    $('key-submit').onclick = (e) => { hopEl(e.currentTarget); submitPad(); };
+
+    let lastDisplayTap = 0;
+    $('pad-display').addEventListener('click', () => {
+      const now = Date.now();
+      if (now - lastDisplayTap < 350 && state.padValue) submitPad();
+      lastDisplayTap = now;
+    });
+
+    $('pad-reason-pill').addEventListener('click', (e) => {
+      if (state.padTarget) { e.stopPropagation(); state.padTarget = null; renderNumpad(); }
+    });
+
+    $('mode-penalty').onclick = (e) => {
+      state.padMode = 'penalty';
+      if (state.padTarget?.isPresetBtn) state.padTarget = null;
+      hopEl(e.currentTarget);
+      openWheel();
+      renderNumpad();
+    };
+    $('mode-reward').onclick = (e) => {
+      state.padMode = 'reward';
+      if (state.padTarget?.isPresetBtn) state.padTarget = null;
+      hopEl(e.currentTarget);
+      openWheel();
+      renderNumpad();
+    };
+
+    window.addEventListener('keydown', (e) => {
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+      if (state.view !== 'home') return;
+      if (/^[0-9.]$/.test(e.key)) { e.preventDefault(); pressDigit(e.key); }
+      else if (e.key === 'Backspace') { e.preventDefault(); $('key-back').click(); }
+      else if (e.key === 'Escape' || e.key.toLowerCase() === 'c') { e.preventDefault(); $('key-clear').click(); }
+      else if (e.key === 'Enter') { e.preventDefault(); submitPad(); }
+      else if (e.key === '-') { state.padMode = 'penalty'; renderNumpad(); }
+      else if (e.key === '+') { state.padMode = 'reward'; renderNumpad(); }
+    });
+
+    const getCurStudent = () => getStudents().find(s => s.id === state.currentStudentId) || null;
+
+    function renderStudentsBar() {
+      const bar = $('student-bar');
+      bar.innerHTML = '';
+      getStudents().forEach(s => {
+        const b = document.createElement('button');
+        b.className = 'student-chip' + (s.id === state.currentStudentId ? ' active' : '');
+        b.innerHTML = `<span class="dot" style="background:${s.color}"></span><span>${esc(s.name)}</span>`;
+        b.onclick = () => {
+          state.currentStudentId = s.id;
+          state.padTarget = null;
+          localStorage.setItem('doudou_cur_student', s.id);
+          hopEl(b);
+          renderAll();
+        };
+        bar.appendChild(b);
+      });
+    }
+
+    function renderNumpad() {
+      $('mode-penalty').className = state.padMode === 'penalty' ? 'active-penalty' : '';
+      $('mode-reward').className = state.padMode === 'reward' ? 'active-reward' : '';
+      $('key-submit').className = 'kbtn submit' + (state.padMode === 'reward' ? ' reward-mode' : '');
+      $('floating-wheel').classList.toggle('open', state.wheelOpen);
+
+      const pill = $('pad-reason-pill');
+      if (state.padTarget) {
+        pill.className = 'pad-reason-pill';
+        pill.textContent = `${state.padTarget.title} ×`;
+        $('pad-custom-item').disabled = true;
+        $('pad-custom-item').placeholder = `已選：${state.padTarget.title}`;
+      } else {
+        pill.className = 'pad-reason-pill empty';
+        pill.textContent = state.padMode === 'penalty' ? '日常罰' : '日常賞';
+        $('pad-custom-item').disabled = false;
+        $('pad-custom-item').placeholder = '項目 (選填)';
+      }
+
+      const box = $('pad-value-box');
+      $('pad-digits').textContent = state.padValue || '0';
+      box.classList.toggle('placeholder', !state.padValue);
+
+      const entries = Object.entries(getNumFreq()).filter(([, c]) => c >= 3);
+      const hotDigits = new Set(
+        entries.filter(([k]) => k.length === 1).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k]) => k)
+      );
+      document.querySelectorAll('.kbtn[data-key]').forEach(btn => {
+        btn.classList.toggle('hot-key', hotDigits.has(btn.dataset.key));
+      });
+
+      const topNums = entries.sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k]) => Number(k));
+      const chipsWrap = $('freq-chips');
+      chipsWrap.innerHTML = '';
+      topNums.forEach(num => {
+        const c = document.createElement('button');
+        c.className = 'freq-chip';
+        c.textContent = `${fmtNum(num)}豆`;
+        c.onclick = () => {
+          hopEl(c);
+          const customItem = $('pad-custom-item').value.trim();
+          const reason = state.padTarget ? state.padTarget.title : (customItem || (state.padMode === 'penalty' ? '日常罰' : '日常賞'));
+          const taskId = (state.padTarget && !state.padTarget.isPresetBtn) ? state.padTarget.id : null;
+          addLog({
+            type: state.padMode,
+            amount: num,
+            reason,
+            taskId,
+            statusType: taskId ? (state.padMode === 'penalty' ? 'missed' : 'done') : null
+          });
+          state.padTarget = null;
+          $('pad-custom-item').value = '';
+          renderNumpad();
+        };
+        chipsWrap.appendChild(c);
+      });
+    }
+
+    function renderHome() {
+      const stu = getCurStudent();
+      const accent = stu ? stu.color : PALETTE[0].hex;
+      document.documentElement.style.setProperty('--accent', accent);
+
+      $('date-label').textContent = state.date.replace(/-/g, '/');
+      $('date-picker').value = state.date;
+
+      const wday = getWeekday(state.date);
+      $('hero-weekday').textContent = `週${WEEKDAYS_SHORT[wday]}`;
+      $('hero-name').textContent = stu ? stu.name : '---';
+
+      const hpNames = { day: '單日 ▾', '7d': '近7日 ▾', month: '本月 ▾', custom: '自訂 ▾' };
+      $('hero-period-toggle').textContent = hpNames[state.heroPeriod];
+
+      const hRange = getHeroRange();
+      const heroLogs = getRangeLogs(state.currentStudentId, hRange.start, hRange.end);
+      const totals = calcTotals(heroLogs);
+
+      $('hero-verb').textContent = totals.verb;
+      $('hero-total').textContent = fmtNum(totals.absNet);
+      $('hero-np').textContent = totals.npText;
+
+      const logs = getDayLogs();
+      const statuses = getDayStatuses();
+      const allTasks = getTasks();
+      const visibleTasks = state.showAllTasksToday
+        ? allTasks
+        : allTasks.filter(t => !t.days || t.days.includes(wday));
+
+      const doneCount = visibleTasks.filter(t => statuses[t.id] === 'done').length;
+      $('hero-progress').textContent = `${doneCount}/${visibleTasks.length} 完成`;
+      $('today-task-count').textContent = visibleTasks.length;
+      $('toggle-all-tasks').textContent = state.showAllTasksToday ? '顯示全部' : '僅今日';
+
+      const tList = $('today-task-list');
+      tList.innerHTML = '';
+      if (visibleTasks.length === 0) {
+        tList.innerHTML = `<div class="empty-msg">無固定事項</div>`;
+      } else {
+        visibleTasks.forEach(t => {
+          const st = statuses[t.id] || '';
+          const row = document.createElement('div');
+          row.className = 'task-row';
+
+          const top = document.createElement('div');
+          top.className = 'task-top';
+
+          const left = document.createElement('div');
+          left.className = 'task-left';
+          left.innerHTML = `
+            <div class="task-check ${st}">${st === 'done' ? '✓' : st === 'partial' ? '!' : st === 'missed' ? '×' : ''}</div>
+            <div class="task-name ${st === 'done' ? 'done' : ''}">${esc(t.title)}</div>
+          `;
+          left.onclick = () => { hopEl(left.querySelector('.task-check')); toggleTaskStatus(t.id, 'done'); };
+
+          const acts = document.createElement('div');
+          acts.className = 'task-actions';
+
+          if (t.mode === 'free') {
+            const isSel = state.padTarget?.id === t.id;
+            const bPen = document.createElement('button');
+            bPen.className = 'tbtn free-p' + (isSel && state.padMode === 'penalty' ? ' selected-target' : '');
+            bPen.textContent = state.padValue ? `罰${state.padValue}` : '罰';
+            bPen.onclick = () => {
+              hopEl(bPen);
+              if (state.padValue) {
+                addLog({ type: 'penalty', amount: parseFloat(state.padValue), reason: t.title, taskId: t.id, statusType: 'missed' });
+                state.padValue = ''; state.padTarget = null; renderNumpad();
+              } else {
+                state.padMode = 'penalty';
+                state.padTarget = isSel ? null : { id: t.id, title: t.title };
+                renderNumpad(); renderHome();
+              }
+            };
+            const bRew = document.createElement('button');
+            bRew.className = 'tbtn free-r' + (isSel && state.padMode === 'reward' ? ' selected-target' : '');
+            bRew.textContent = state.padValue ? `賞${state.padValue}` : '賞';
+            bRew.onclick = () => {
+              hopEl(bRew);
+              if (state.padValue) {
+                addLog({ type: 'reward', amount: parseFloat(state.padValue), reason: t.title, taskId: t.id, statusType: 'done' });
+                state.padValue = ''; state.padTarget = null; renderNumpad();
+              } else {
+                state.padMode = 'reward';
+                state.padTarget = isSel ? null : { id: t.id, title: t.title };
+                renderNumpad(); renderHome();
+              }
+            };
+            acts.append(bPen, bRew);
+          } else {
+            if (Number(t.penaltyPartial) > 0) {
+              const bp = document.createElement('button');
+              bp.className = 'tbtn partial' + (st === 'partial' ? ' active' : '');
+              bp.textContent = `未完-${fmtNum(t.penaltyPartial)}`;
+              bp.onclick = () => { hopEl(bp); addLog({ type: 'penalty', amount: t.penaltyPartial, reason: `${t.title}(未完)`, taskId: t.id, statusType: 'partial' }); };
+              acts.appendChild(bp);
+            }
+            if (Number(t.penaltyMissed) > 0 && !t.useSlider) {
+              const bm = document.createElement('button');
+              bm.className = 'tbtn missed' + (st === 'missed' ? ' active' : '');
+              bm.textContent = `沒做-${fmtNum(t.penaltyMissed)}`;
+              bm.onclick = () => { hopEl(bm); addLog({ type: 'penalty', amount: t.penaltyMissed, reason: `${t.title}(沒做)`, taskId: t.id, statusType: 'missed' }); };
+              acts.appendChild(bm);
+            }
+          }
+
+          top.append(left, acts);
+          row.appendChild(top);
+
+          // Slider Bar (Req 4)
+          if (t.mode !== 'free' && t.useSlider && Number(t.penaltyMissed) > 0) {
+            const unitVal = Number(t.penaltyMissed);
+            const maxUnits = Number(t.sliderMax) || 5;
+            const curUnits = state.sliderValues[t.id] ?? 1;
+
+            const sBar = document.createElement('div');
+            sBar.className = 'slider-bar';
+
+            const slider = document.createElement('input');
+            slider.type = 'range';
+            slider.className = 'unit-slider';
+            slider.min = '0.5';
+            slider.max = String(maxUnits);
+            slider.step = '0.5';
+            slider.value = String(curUnits);
+
+            const sBtn = document.createElement('button');
+            sBtn.className = 'tbtn missed' + (st === 'missed' ? ' active' : '');
+            const updateBtnText = (u) => {
+              const beans = fmtNum(u * unitVal);
+              sBtn.textContent = `${fmtNum(u)}單位 (-${beans}豆)`;
+            };
+            updateBtnText(curUnits);
+
+            slider.oninput = (e) => {
+              const u = parseFloat(e.target.value);
+              state.sliderValues[t.id] = u;
+              updateBtnText(u);
+            };
+            sBtn.onclick = () => {
+              hopEl(sBtn);
+              const u = state.sliderValues[t.id] ?? 1;
+              const beans = Math.round(u * unitVal * 100) / 100;
+              addLog({
+                type: 'penalty',
+                amount: beans,
+                reason: `${t.title}(${fmtNum(u)}單位)`,
+                taskId: t.id,
+                statusType: 'missed'
+              });
+            };
+
+            sBar.append(slider, sBtn);
+            row.appendChild(sBar);
+          }
+
+          tList.appendChild(row);
+        });
+      }
+
+      // Day Logs
+      $('today-log-count').textContent = logs.length;
+      const lList = $('today-log-list');
+      lList.innerHTML = '';
+      if (logs.length === 0) {
+        lList.innerHTML = `<div class="empty-msg">尚無紀錄</div>`;
+      } else {
+        logs.forEach(l => {
+          const dt = new Date(l.timestamp);
+          const timeStr = `${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`;
+          const row = document.createElement('div');
+          row.className = 'log-row';
+          row.innerHTML = `
+            <div class="log-left" title="點擊編輯註記">
+              <span class="log-time">${timeStr}</span>
+              <div class="log-text-wrap">
+                <div class="log-reason">${esc(l.reason)}</div>
+                ${l.note ? `<div class="log-note">${esc(l.note)}</div>` : ''}
+              </div>
+            </div>
+            <div class="log-right">
+              <span class="log-amt ${l.type}">${l.type === 'reward' ? '+' : '-'}${fmtNum(l.amount)}豆</span>
+              <button class="log-del" title="刪除">×</button>
+            </div>
+          `;
+          row.querySelector('.log-left').onclick = () => {
+            const newNote = prompt(`「${l.reason}」註記：`, l.note || '');
+            if (newNote !== null) {
+              upsertRecord(l.id, 'log', { ...l, note: newNote.trim() });
+              renderHome();
+            }
+          };
+          row.querySelector('.log-del').onclick = () => deleteLog(l.id);
+          lList.appendChild(row);
+        });
+      }
+    }
+
+    $('toggle-all-tasks').onclick = () => { state.showAllTasksToday = !state.showAllTasksToday; renderHome(); };
+
+    // ==================== MANAGE TASKS, PRESET BUTTONS & PACKS ====================
+    let taskFormMode = 'preset';
+    $('t-mode-preset').onclick = () => {
+      taskFormMode = 'preset';
+      $('t-mode-preset').style.cssText = 'background:var(--accent);color:var(--ink);';
+      $('t-mode-free').style.cssText = '';
+      $('t-preset-fields').style.display = 'flex';
+    };
+    $('t-mode-free').onclick = () => {
+      taskFormMode = 'free';
+      $('t-mode-free').style.cssText = 'background:var(--lime);color:var(--ink);';
+      $('t-mode-preset').style.cssText = '';
+      $('t-preset-fields').style.display = 'none';
+    };
+
+    $('t-weekdays').addEventListener('click', (e) => {
+      const btn = e.target.closest('.wday-btn');
+      if (btn) { hopEl(btn); btn.classList.toggle('active'); }
+    });
+
+    function resetTaskForm() {
+      state.editingTaskId = null;
+      $('task-form-title').textContent = '新增固定事項';
+      $('task-cancel-edit').style.display = 'none';
+      $('t-title').value = '';
+      $('t-partial').value = '1';
+      $('t-missed').value = '1';
+      $('t-use-slider').checked = false;
+      $('t-slider-max').value = '5';
+      $('t-mode-preset').click();
+      document.querySelectorAll('#t-weekdays .wday-btn').forEach(b => {
+        b.classList.toggle('active', ['1','2','3','4','5'].includes(b.dataset.day));
+      });
+    }
+    $('task-cancel-edit').onclick = resetTaskForm;
+
+    $('save-task-btn').onclick = () => {
+      if (!state.currentStudentId) return;
+      const title = $('t-title').value.trim();
+      if (!title) return;
+      const days = [...document.querySelectorAll('#t-weekdays .wday-btn.active')].map(b => Number(b.dataset.day));
+      const existing = state.editingTaskId ? getTasks().find(t => t.id === state.editingTaskId) : null;
+      const id = existing ? existing.id : ('task_' + uid());
+      const order = existing ? existing.order : getTasks().length;
+      upsertRecord(id, 'task', {
+        id,
+        studentId: state.currentStudentId,
+        title,
+        mode: taskFormMode,
+        penaltyPartial: Number($('t-partial').value) || 0,
+        penaltyMissed: Number($('t-missed').value) || 0,
+        useSlider: $('t-use-slider').checked,
+        sliderMax: Math.max(1, Number($('t-slider-max').value) || 5),
+        days,
+        order
+      });
+      resetTaskForm();
+      renderAll();
+      showToast('已儲存固定事項');
+    };
+
+    function moveTask(taskId, dir) {
+      const list = getTasks();
+      const idx = list.findIndex(t => t.id === taskId);
+      const swapIdx = idx + dir;
+      if (idx < 0 || swapIdx < 0 || swapIdx >= list.length) return;
+      batchUpsert([
+        { id: list[idx].id, kind: 'task', data: { ...list[idx], order: swapIdx } },
+        { id: list[swapIdx].id, kind: 'task', data: { ...list[swapIdx], order: idx } }
+      ]);
+      renderManageTasks();
+    }
+
+    function renderManageTasks() {
+      const stu = getCurStudent();
+      $('manage-tasks-owner').textContent = stu ? `${stu.name} · 事項排序` : '事項';
+      const wrap = $('manage-task-list');
+      const list = getTasks();
+      wrap.innerHTML = '';
+      if (list.length === 0) { wrap.innerHTML = `<div class="empty-msg">尚未建立事項</div>`; return; }
+      const dayLbls = ['日','一','二','三','四','五','六'];
+      list.forEach((t, i) => {
+        const daysStr = (t.days || []).map(d => dayLbls[d]).join('') || '無';
+        const sub = t.mode === 'free'
+          ? `自由賞罰 · ${daysStr}`
+          : `${t.useSlider ? `拉把(基準${fmtNum(t.penaltyMissed)})` : `未完-${fmtNum(t.penaltyPartial)} / 沒做-${fmtNum(t.penaltyMissed)}`} · ${daysStr}`;
+        const row = document.createElement('div');
+        row.className = 'manage-row';
+        row.innerHTML = `
+          <div style="min-width:0;flex:1;">
+            <div style="font-size:14px;font-weight:700;">${esc(t.title)}</div>
+            <div style="font-size:11px;color:var(--muted);font-family:var(--font-mono);margin-top:2px;">${sub}</div>
+          </div>
+          <div style="display:flex;gap:5px;flex-shrink:0;">
+            <button class="icon-btn" data-act="up" ${i === 0 ? 'disabled style="opacity:.3"' : ''}>↑</button>
+            <button class="icon-btn" data-act="down" ${i === list.length - 1 ? 'disabled style="opacity:.3"' : ''}>↓</button>
+            <button class="icon-btn" data-act="edit">✎</button>
+            <button class="icon-btn" data-act="del" style="color:var(--coral);">×</button>
+          </div>
+        `;
+        row.querySelector('[data-act="up"]').onclick = () => moveTask(t.id, -1);
+        row.querySelector('[data-act="down"]').onclick = () => moveTask(t.id, 1);
+        row.querySelector('[data-act="edit"]').onclick = () => {
+          state.editingTaskId = t.id;
+          $('task-form-title').textContent = '編輯事項';
+          $('task-cancel-edit').style.display = 'inline-block';
+          $('t-title').value = t.title;
+          $('t-partial').value = t.penaltyPartial ?? 1;
+          $('t-missed').value = t.penaltyMissed ?? 1;
+          $('t-use-slider').checked = !!t.useSlider;
+          $('t-slider-max').value = t.sliderMax ?? 5;
+          if (t.mode === 'free') $('t-mode-free').click(); else $('t-mode-preset').click();
+          document.querySelectorAll('#t-weekdays .wday-btn').forEach(b => {
+            b.classList.toggle('active', (t.days || []).includes(Number(b.dataset.day)));
+          });
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+        row.querySelector('[data-act="del"]').onclick = () => {
+          upsertRecord(t.id, 'task', null, true);
+          renderAll();
+          showToast('已刪除事項');
+        };
+        wrap.appendChild(row);
+      });
+    }
+
+    // 常設按鈕 CRUD (Req 6)
+    $('add-pbtn-btn').onclick = () => {
+      const title = $('pbtn-title').value.trim();
+      if (!title) return;
+      const type = $('pbtn-type').value;
+      const id = 'pbtn_' + uid();
+      upsertRecord(id, 'preset_btn', { id, title, type, order: getPresetBtns().length });
+      $('pbtn-title').value = '';
+      renderManagePresetBtns();
+      showToast(`已新增常設按鈕「${title}」`);
+    };
+
+    function renderManagePresetBtns() {
+      const wrap = $('manage-pbtn-list');
+      wrap.innerHTML = '';
+      const list = getPresetBtns();
+      if (list.length === 0) { wrap.innerHTML = `<div class="empty-msg">尚無常設按鈕</div>`; return; }
+      const typeMap = { penalty: '罰', reward: '賞', both: '通用' };
+      list.forEach(b => {
+        const row = document.createElement('div');
+        row.className = 'manage-row';
+        row.innerHTML = `
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="mono-badge">${typeMap[b.type] || '罰'}</span>
+            <span style="font-size:14px;font-weight:700;">${esc(b.title)}</span>
+          </div>
+          <button class="icon-btn" style="color:var(--coral);">×</button>
+        `;
+        row.querySelector('button').onclick = () => {
+          upsertRecord(b.id, 'preset_btn', null, true);
+          renderManagePresetBtns();
+        };
+        wrap.appendChild(row);
+      });
+    }
+
+    // Packs
+    $('save-pack-btn').onclick = () => {
+      const items = getTasks().map(({ title, mode, penaltyPartial, penaltyMissed, useSlider, sliderMax, days }) => ({
+        title, mode, penaltyPartial, penaltyMissed, useSlider, sliderMax, days
+      }));
+      if (items.length === 0) return showToast('目前無事項');
+      const stu = getCurStudent();
+      const name = prompt('套裝名稱', `${stu?.name || ''}套裝`);
+      if (!name) return;
+      const id = 'pack_' + uid();
+      upsertRecord(id, 'pack', { id, name, items, createdAt: Date.now() });
+      renderManagePacks();
+      showToast(`已存套裝「${name}」`);
+    };
+
+    function openApplyModal(items) {
+      state.applySourceItems = items;
+      const wrap = $('apply-student-checks');
+      wrap.innerHTML = '';
+      getStudents().forEach(s => {
+        const lbl = document.createElement('label');
+        lbl.style.cssText = 'display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--surface-2);border-radius:12px;cursor:pointer;';
+        lbl.innerHTML = `
+          <input type="checkbox" value="${s.id}" ${s.id === state.currentStudentId ? '' : 'checked'} />
+          <span style="width:10px;height:10px;border-radius:50%;background:${s.color};"></span>
+          <span style="font-size:14px;font-weight:700;">${esc(s.name)}</span>
+        `;
+        wrap.appendChild(lbl);
+      });
+      $('apply-modal').classList.add('open');
+    }
+
+    $('open-apply-modal').onclick = () => {
+      const items = getTasks().map(({ title, mode, penaltyPartial, penaltyMissed, useSlider, sliderMax, days }) => ({
+        title, mode, penaltyPartial, penaltyMissed, useSlider, sliderMax, days
+      }));
+      if (items.length === 0) return showToast('目前無事項');
+      openApplyModal(items);
+    };
+    $('close-apply-modal').onclick = () => $('apply-modal').classList.remove('open');
+
+    $('confirm-apply-btn').onclick = () => {
+      const targets = [...document.querySelectorAll('#apply-student-checks input:checked')].map(i => i.value);
+      if (targets.length === 0 || !state.applySourceItems) return;
+      const batch = [];
+      targets.forEach(sid => {
+        const baseOrder = getTasks(sid).length;
+        state.applySourceItems.forEach((item, idx) => {
+          const id = 'task_' + uid() + '_' + idx;
+          batch.push({
+            id,
+            kind: 'task',
+            data: {
+              id, studentId: sid, title: item.title, mode: item.mode,
+              penaltyPartial: item.penaltyPartial, penaltyMissed: item.penaltyMissed,
+              useSlider: !!item.useSlider, sliderMax: item.sliderMax || 5,
+              days: item.days, order: baseOrder + idx
+            }
+          });
+        });
+      });
+      batchUpsert(batch);
+      $('apply-modal').classList.remove('open');
+      renderAll();
+      showToast(`已套用至 ${targets.length} 位學員`);
+    };
+
+    function renderManagePacks() {
+      const wrap = $('pack-list');
+      wrap.innerHTML = '';
+      const packs = getPacks();
+      if (packs.length === 0) { wrap.innerHTML = `<div class="empty-msg">尚無套裝</div>`; return; }
+      packs.forEach(p => {
+        const row = document.createElement('div');
+        row.className = 'manage-row';
+        row.innerHTML = `
+          <div>
+            <div style="font-size:14px;font-weight:700;">${esc(p.name)}</div>
+            <div style="font-size:11px;color:var(--muted);font-family:var(--font-mono);">${p.items.length} 項</div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn-ghost" data-act="apply" style="padding:5px 10px;font-size:12px;">套用</button>
+            <button class="icon-btn" data-act="del" style="color:var(--coral);">×</button>
+          </div>
+        `;
+        row.querySelector('[data-act="apply"]').onclick = () => openApplyModal(p.items);
+        row.querySelector('[data-act="del"]').onclick = () => { upsertRecord(p.id, 'pack', null, true); renderManagePacks(); };
+        wrap.appendChild(row);
+      });
+    }
+
+    // ==================== MANAGE STUDENTS ====================
+    function renderSwatches() {
+      const wrap = $('s-swatches');
+      wrap.innerHTML = '';
+      PALETTE.forEach(p => {
+        const b = document.createElement('button');
+        b.className = 'swatch' + (state.selectedColor === p.hex ? ' active' : '');
+        b.style.background = p.hex;
+        b.onclick = () => { state.selectedColor = p.hex; renderSwatches(); };
+        wrap.appendChild(b);
+      });
+    }
+
+    function resetStudentForm() {
+      state.editingStudentId = null;
+      $('student-form-title').textContent = '新增學員';
+      $('student-cancel-edit').style.display = 'none';
+      $('s-name').value = '';
+      state.selectedColor = PALETTE[getStudents().length % PALETTE.length].hex;
+      renderSwatches();
+    }
+    $('student-cancel-edit').onclick = resetStudentForm;
+
+    $('save-student-btn').onclick = () => {
+      const name = $('s-name').value.trim();
+      if (!name) return showToast('請輸入學員姓名');
+      const list = getStudents();
+      const existing = state.editingStudentId ? list.find(s => s.id === state.editingStudentId) : null;
+      const id = existing ? existing.id : ('stu_' + uid());
+      const order = existing ? existing.order : list.length;
+      upsertRecord(id, 'student', { id, name, color: state.selectedColor, order, createdAt: existing?.createdAt || Date.now() });
+      state.currentStudentId = id;
+      localStorage.setItem('doudou_cur_student', id);
+      resetStudentForm();
+      renderAll();
+      showToast(`已儲存「${name}」`);
+    };
+
+    function renderManageStudents() {
+      const wrap = $('manage-student-list');
+      wrap.innerHTML = '';
+      const list = getStudents();
+      list.forEach(s => {
+        const row = document.createElement('div');
+        row.className = 'manage-row';
+        row.innerHTML = `
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span style="width:14px;height:14px;border-radius:50%;background:${s.color};"></span>
+            <span style="font-size:15px;font-weight:700;">${esc(s.name)}</span>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="icon-btn" data-act="edit">✎</button>
+            ${list.length > 1 ? `<button class="icon-btn" data-act="del" style="color:var(--coral);">×</button>` : ''}
+          </div>
+        `;
+        row.querySelector('[data-act="edit"]').onclick = () => {
+          state.editingStudentId = s.id;
+          $('student-form-title').textContent = '編輯學員';
+          $('student-cancel-edit').style.display = 'inline-block';
+          $('s-name').value = s.name;
+          state.selectedColor = s.color;
+          renderSwatches();
+        };
+        const delBtn = row.querySelector('[data-act="del"]');
+        if (delBtn) delBtn.onclick = () => {
+          if (!confirm(`確定刪除「${s.name}」？`)) return;
+          upsertRecord(s.id, 'student', null, true);
+          ensureSeed(); renderAll(); showToast('已刪除學員');
+        };
+        wrap.appendChild(row);
+      });
+      $('cloud-url-input').value = state.cloudUrl || '';
+      setSyncUI(state.cloudUrl ? (state.syncing ? 'syncing' : 'online') : '');
+    }
+
+    $('save-cloud-btn').onclick = () => {
+      const url = $('cloud-url-input').value.trim();
+      state.cloudUrl = url;
+      localStorage.setItem(CLOUD_URL_KEY, url);
+      if (url) {
+        Object.values(recordMap).forEach(r => { r.dirty = true; });
+        saveLocalMap();
+        syncCloud();
+        showToast('已連接，同步中...');
+      } else { setSyncUI(''); showToast('已切換為僅本機儲存'); }
+    };
+
+    $('export-json-btn').onclick = () => {
+      const blob = new Blob([JSON.stringify(recordMap, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `豆豆備份_${todayStr()}.json`;
+      a.click();
+    };
+    $('import-json-btn').onclick = () => $('import-file').click();
+    $('import-file').onchange = (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          Object.entries(parsed).forEach(([k, v]) => {
+            if (!recordMap[k] || v.updatedAt >= recordMap[k].updatedAt) recordMap[k] = { ...v, dirty: true };
+          });
+          saveLocalMap(); ensureSeed(); renderAll();
+          if (state.cloudUrl) syncCloud();
+          showToast('已還原備份');
+        } catch { showToast('備份格式錯誤'); }
+      };
+      reader.readAsText(f);
+    };
+
+    // ==================== RANGE STATS (Req 1, 2, 7) ====================
+    function initRangeDefaults() {
+      const end = todayStr();
+      $('range-end').value = end;
+      $('range-start').value = shiftDate(end, -6);
+    }
+    initRangeDefaults();
+
+    document.querySelectorAll('[data-range]').forEach(btn => {
+      btn.onclick = () => {
+        const end = todayStr();
+        const r = btn.dataset.range;
+        $('range-end').value = end;
+        $('range-start').value = r === 'month' ? (end.slice(0, 8) + '01') : shiftDate(end, -(Number(r) - 1));
+        runRangeQuery();
+      };
+    });
+    $('run-range-btn').onclick = runRangeQuery;
+
+    function getRangeData() {
+      const start = $('range-start').value;
+      const end = $('range-end').value;
+      const scope = $('range-student').value;
+      const sid = scope === '__current__' ? state.currentStudentId : null;
+      const logs = getRangeLogs(sid, start, end);
+      return { start, end, scope, sid, logs };
+    }
+
+    function runRangeQuery() {
+      const { start, end, scope, logs } = getRangeData();
+      if (!start || !end) return;
+
+      const totals = calcTotals(logs);
+      $('range-period-label').textContent = `${fmtDateW(start)} ~ ${fmtDateW(end)}`;
+      $('range-total-display').textContent = totals.headline;
+      $('range-sub-display').textContent = totals.npText;
+
+      const byDay = {};
+      logs.forEach(l => {
+        byDay[l.date] = (byDay[l.date] || 0) + (l.type === 'reward' ? Number(l.amount) : -Number(l.amount));
+      });
+
+      const days = [];
+      let cur = start, guard = 0;
+      while (cur <= end && guard < 62) { days.push(cur); cur = shiftDate(cur, 1); guard++; }
+
+      const maxVal = Math.max(1, ...days.map(d => Math.abs(byDay[d] || 0)));
+      const barsWrap = $('range-chart-bars');
+      barsWrap.innerHTML = '';
+      days.forEach(d => {
+        const val = byDay[d] || 0;
+        const wday = WEEKDAYS_SHORT[getWeekday(d)];
+        const pct = Math.min(100, Math.round((Math.abs(val) / maxVal) * 100));
+        const col = document.createElement('div');
+        col.className = 'bar-col';
+        col.title = `${fmtDateW(d)}: ${val > 0 ? '贏得' : '拋棄'} ${fmtNum(Math.abs(val))} 豆`;
+        col.innerHTML = `
+          <div class="bar-track">
+            <div class="bar-fill" style="height:${val === 0 ? 3 : pct}%;background:${val > 0 ? 'var(--lime)' : 'var(--lavender)'};"></div>
+          </div>
+          <div class="bar-lbl">${d.slice(8)}<br>(${wday})</div>
+        `;
+        barsWrap.appendChild(col);
+      });
+
+      const bd = $('range-student-breakdown');
+      bd.innerHTML = '';
+      if (scope === '__all__') {
+        getStudents().forEach(s => {
+          const st = calcTotals(logs.filter(l => l.studentId === s.id));
+          const row = document.createElement('div');
+          row.className = 'manage-row';
+          row.innerHTML = `
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span style="width:10px;height:10px;border-radius:50%;background:${s.color};"></span>
+              <span style="font-weight:700;">${esc(s.name)}</span>
+            </div>
+            <div style="font-family:var(--font-mono);font-size:14px;font-weight:700;">
+              ${st.headline} <span style="color:var(--muted);font-size:11px;">(${st.npText})</span>
+            </div>
+          `;
+          bd.appendChild(row);
+        });
+      }
+    }
+
+    // ==================== UNIFIED EXPORT IMAGE CANVAS (Req 1, 2, 7, 8) ====================
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function renderExportCard({ mode, titleName, accent, dateText, logs, tasks = [], statuses = {}, start = null, end = null, scope = '__current__' }) {
+      const totals = calcTotals(logs);
+      const canvas = $('export-canvas');
+      const W = 800;
+      const H = (logs.length > 8 || tasks.length > 6 || mode === 'stats') ? 880 : 800;
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#111113';
+      ctx.fillRect(0, 0, W, H);
+
+      roundRect(ctx, 26, 26, W - 52, H - 52, 34);
+      ctx.fillStyle = '#1A1A1D';
+      ctx.fill();
+      ctx.strokeStyle = '#2C2C32';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Top Pastel Header
+      const heroH = 200;
+      roundRect(ctx, 46, 46, W - 92, heroH, 28);
+      ctx.fillStyle = accent;
+      ctx.fill();
+
+      // Date / Period Badge
+      ctx.font = '700 15px "JetBrains Mono", monospace';
+      const dateW = Math.min(410, ctx.measureText(dateText).width + 36);
+      ctx.strokeStyle = 'rgba(18,18,21,0.35)';
+      ctx.lineWidth = 1.5;
+      roundRect(ctx, 72, 72, dateW, 32, 16);
+      ctx.stroke();
+      ctx.fillStyle = '#121215';
+      ctx.fillText(dateText, 90, 93);
+
+      // Student / Scope Name
+      ctx.font = '900 42px "Noto Sans TC", sans-serif';
+      ctx.fillText(titleName, 72, 166);
+
+      // Right: 拋棄 / 贏得 X 豆 + -?+?
+      ctx.textAlign = 'right';
+      ctx.font = '900 18px "Noto Sans TC", sans-serif';
+      ctx.fillStyle = 'rgba(18,18,21,0.78)';
+      ctx.fillText(totals.verb, W - 74, 96);
+
+      ctx.fillStyle = '#121215';
+      ctx.font = '800 62px "JetBrains Mono", monospace';
+      ctx.fillText(fmtNum(totals.absNet), W - 116, 158);
+      ctx.font = '900 28px "Noto Sans TC", sans-serif';
+      ctx.fillText('豆', W - 74, 156);
+
+      ctx.font = '700 18px "JetBrains Mono", monospace';
+      ctx.fillStyle = 'rgba(18,18,21,0.8)';
+      ctx.fillText(totals.npText, W - 74, 198);
+      ctx.textAlign = 'left';
+
+      let curY = 46 + heroH + 26;
+
+      if (mode === 'stats') {
+        // Draw Daily Bar Chart inside Stats Export (Req 2 & 7)
+        const byDay = {};
+        logs.forEach(l => {
+          byDay[l.date] = (byDay[l.date] || 0) + (l.type === 'reward' ? Number(l.amount) : -Number(l.amount));
+        });
+        const days = [];
+        let c = start, g = 0;
+        while (c <= end && g < 31) { days.push(c); c = shiftDate(c, 1); g++; }
+
+        ctx.fillStyle = '#84848E';
+        ctx.font = '700 15px "Noto Sans TC", sans-serif';
+        ctx.fillText('每日趨勢', 50, curY);
+        curY += 14;
+
+        roundRect(ctx, 46, curY, W - 92, 210, 20);
+        ctx.fillStyle = '#222227';
+        ctx.fill();
+
+        const maxVal = Math.max(1, ...days.map(d => Math.abs(byDay[d] || 0)));
+        const innerW = W - 140;
+        const stepW = innerW / Math.max(1, days.length);
+        const barW = Math.min(18, Math.max(5, stepW * 0.45));
+
+        days.forEach((d, idx) => {
+          const val = byDay[d] || 0;
+          const x = 70 + idx * stepW + (stepW - barW) / 2;
+          const maxH = 120;
+          const h = val === 0 ? 4 : Math.max(6, Math.round((Math.abs(val) / maxVal) * maxH));
+          const y = curY + 150 - h;
+
+          roundRect(ctx, x, y, barW, h, 4);
+          ctx.fillStyle = val > 0 ? '#E2F3A6' : val < 0 ? '#B2A4EA' : '#35353C';
+          ctx.fill();
+
+          if (days.length <= 16 || idx % 2 === 0) {
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#84848E';
+            ctx.font = '500 10px "JetBrains Mono", sans-serif';
+            ctx.fillText(d.slice(8), x + barW / 2, curY + 172);
+            ctx.fillText(`(${WEEKDAYS_SHORT[getWeekday(d)]})`, x + barW / 2, curY + 188);
+            ctx.textAlign = 'left';
+          }
+        });
+
+        curY += 232;
+
+        // Bottom: Students Breakdown OR Recent Logs
+        if (scope === '__all__') {
+          ctx.fillStyle = '#84848E';
+          ctx.font = '700 15px "Noto Sans TC", sans-serif';
+          ctx.fillText('學員統計', 50, curY);
+          curY += 16;
+
+          const stus = getStudents().slice(0, 10);
+          const colW = (W - 112) / 2;
+          stus.forEach((s, i) => {
+            const st = calcTotals(logs.filter(l => l.studentId === s.id));
+            const x = 46 + (i % 2) * (colW + 20);
+            const y = curY + Math.floor(i / 2) * 48;
+            roundRect(ctx, x, y, colW, 40, 12);
+            ctx.fillStyle = '#141417';
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.arc(x + 18, y + 20, 5, 0, Math.PI * 2);
+            ctx.fillStyle = s.color;
+            ctx.fill();
+
+            ctx.fillStyle = '#F2F2F5';
+            ctx.font = '700 14px "Noto Sans TC", sans-serif';
+            ctx.fillText(s.name.slice(0, 7), x + 32, y + 25);
+
+            ctx.textAlign = 'right';
+            ctx.fillStyle = st.diff > 0 ? '#E2F3A6' : '#E8835C';
+            ctx.font = '700 14px "JetBrains Mono", monospace';
+            ctx.fillText(`${st.headline} (${st.npText})`, x + colW - 12, y + 25);
+            ctx.textAlign = 'left';
+          });
+        } else {
+          drawLogsGrid(ctx, logs, curY, W, H);
+        }
+      } else {
+        // Daily / Hero Period Export
+        if (tasks.length > 0) {
+          ctx.fillStyle = '#84848E';
+          ctx.font = '700 15px "Noto Sans TC", sans-serif';
+          ctx.fillText('固定事項', 50, curY);
+          curY += 16;
+
+          const maxTasks = Math.min(tasks.length, 8);
+          const colW = (W - 112) / 2;
+          for (let i = 0; i < maxTasks; i++) {
+            const t = tasks[i];
+            const x = 46 + (i % 2) * (colW + 20);
+            const y = curY + Math.floor(i / 2) * 44;
+
+            roundRect(ctx, x, y, colW, 36, 12);
+            ctx.fillStyle = '#222227';
+            ctx.fill();
+
+            const st = statuses[t.id];
+            ctx.fillStyle = st === 'done' ? '#E2F3A6' : st === 'partial' ? '#F5EB91' : st === 'missed' ? '#E8835C' : '#84848E';
+            ctx.font = '700 15px "JetBrains Mono", sans-serif';
+            ctx.fillText(st === 'done' ? '✓' : st === 'partial' ? '!' : st === 'missed' ? '×' : '·', x + 14, y + 23);
+
+            ctx.fillStyle = st === 'done' ? '#9A9AA3' : '#F2F2F5';
+            ctx.font = '500 14px "Noto Sans TC", sans-serif';
+            ctx.fillText(t.title.length > 8 ? t.title.slice(0, 8) + '…' : t.title, x + 34, y + 23);
+
+            // Req 8: Fixed item bean total on right!
+            const taskLogs = logs.filter(l => l.taskId === t.id);
+            const tTot = calcTotals(taskLogs);
+            let beanStr = '0豆';
+            let beanCol = '#6A6A74';
+            if (taskLogs.length > 0) {
+              beanStr = tTot.diff >= 0 ? `+${fmtNum(tTot.diff)}豆` : `-${fmtNum(Math.abs(tTot.diff))}豆`;
+              beanCol = tTot.diff >= 0 ? '#E2F3A6' : '#E8835C';
+            } else if (st === 'done') {
+              beanStr = '0豆';
+              beanCol = '#E2F3A6';
+            }
+            ctx.textAlign = 'right';
+            ctx.fillStyle = beanCol;
+            ctx.font = '700 13px "JetBrains Mono", monospace';
+            ctx.fillText(beanStr, x + colW - 12, y + 23);
+            ctx.textAlign = 'left';
+          }
+          curY += Math.ceil(maxTasks / 2) * 44 + 18;
+        }
+        drawLogsGrid(ctx, logs, curY, W, H);
+      }
+
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#585862';
+      ctx.font = '700 15px "Noto Sans TC", sans-serif';
+      ctx.fillText('豆豆', W - 50, H - 48);
+      ctx.textAlign = 'left';
+    }
+
+    function drawLogsGrid(ctx, logs, curY, W, H) {
+      ctx.fillStyle = '#84848E';
+      ctx.font = '700 15px "Noto Sans TC", sans-serif';
+      ctx.fillText('計豆明細', 50, curY);
+      curY += 16;
+
+      if (logs.length === 0) {
+        ctx.fillStyle = '#55555E';
+        ctx.font = '500 17px "JetBrains Mono", monospace';
+        ctx.fillText('無賞罰紀錄', 50, curY + 26);
+        return;
+      }
+
+      const availRows = Math.floor((H - 80 - curY) / 42);
+      const maxLogs = Math.max(2, availRows * 2);
+      const showLogs = logs.slice(0, maxLogs);
+      const colW = (W - 112) / 2;
+
+      showLogs.forEach((l, i) => {
+        const x = 46 + (i % 2) * (colW + 20);
+        const y = curY + Math.floor(i / 2) * 42;
+
+        roundRect(ctx, x, y, colW, 34, 10);
+        ctx.fillStyle = '#141417';
+        ctx.fill();
+        ctx.strokeStyle = '#26262C';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        const dt = new Date(l.timestamp);
+        const tm = `${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`;
+        ctx.fillStyle = '#84848E';
+        ctx.font = '500 12px "JetBrains Mono", monospace';
+        ctx.fillText(tm, x + 10, y + 22);
+
+        const label = l.note ? `${l.reason}(${l.note})` : l.reason;
+        ctx.fillStyle = '#F2F2F5';
+        ctx.font = '500 13px "Noto Sans TC", sans-serif';
+        ctx.fillText(label.length > 9 ? label.slice(0, 9) + '…' : label, x + 56, y + 22);
+
+        ctx.textAlign = 'right';
+        ctx.fillStyle = l.type === 'reward' ? '#E2F3A6' : '#E8835C';
+        ctx.font = '700 13px "JetBrains Mono", monospace';
+        ctx.fillText(`${l.type === 'reward' ? '+' : '-'}${fmtNum(l.amount)}豆`, x + colW - 10, y + 22);
+        ctx.textAlign = 'left';
+      });
+
+      if (logs.length > maxLogs) {
+        ctx.fillStyle = '#84848E';
+        ctx.font = '500 13px "JetBrains Mono", monospace';
+        ctx.fillText(`+ 其餘 ${logs.length - maxLogs} 筆`, 50, H - 50);
+      }
+    }
+
+    $('open-export-btn').onclick = () => {
+      const stu = getCurStudent();
+      const hRange = getHeroRange();
+      const logs = getRangeLogs(state.currentStudentId, hRange.start, hRange.end);
+      const tasks = state.heroPeriod === 'day'
+        ? getTasks().filter(t => !t.days || t.days.includes(getWeekday(state.date)))
+        : [];
+      $('export-modal-title').textContent = state.heroPeriod === 'day' ? '每日表單' : '期間表單';
+      state.exportDownloadName = `豆豆_${stu?.name || '學員'}_${hRange.start}.png`;
+      renderExportCard({
+        mode: 'daily',
+        titleName: stu ? stu.name : '學員',
+        accent: stu ? stu.color : PALETTE[0].hex,
+        dateText: hRange.label,
+        logs,
+        tasks,
+        statuses: getDayStatuses()
+      });
+      $('export-modal').classList.add('open');
+    };
+
+    $('open-stats-export-btn').onclick = () => {
+      const { start, end, scope, logs } = getRangeData();
+      const stu = scope === '__current__' ? getCurStudent() : null;
+      $('export-modal-title').textContent = '統計表單';
+      state.exportDownloadName = `豆豆統計_${stu ? stu.name : '全部'}_${start}_${end}.png`;
+      renderExportCard({
+        mode: 'stats',
+        titleName: stu ? stu.name : '全部學員',
+        accent: stu ? stu.color : PALETTE[3].hex,
+        dateText: `${fmtDateW(start)} ~ ${fmtDateW(end)}`,
+        logs,
+        start,
+        end,
+        scope
+      });
+      $('export-modal').classList.add('open');
+    };
+
+    $('close-export-modal').onclick = () => $('export-modal').classList.remove('open');
+    $('download-img-btn').onclick = () => {
+      const link = document.createElement('a');
+      link.download = state.exportDownloadName;
+      link.href = $('export-canvas').toDataURL('image/png');
+      link.click();
+    };
+
+    function renderAll() {
+      ensureSeed();
+      renderStudentsBar();
+      renderNumpad();
+      renderHome();
+      if (state.view === 'tasks') { renderManageTasks(); renderManagePresetBtns(); renderManagePacks(); }
+      if (state.view === 'students') { renderSwatches(); renderManageStudents(); }
+    }
+
+    ensureSeed();
+    renderSwatches();
+    renderAll();
+    if (state.cloudUrl) syncCloud();
+
+    window.addEventListener('focus', () => { if (state.cloudUrl) syncCloud(); });
+    setInterval(() => { if (state.cloudUrl && !document.hidden) syncCloud(); }, 15000);
+  </script>
+</body>
+</html>
