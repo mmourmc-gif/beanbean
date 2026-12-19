@@ -1050,7 +1050,6 @@
               <div class="card-title"><span id="manage-tasks-owner">事項排序與設定</span></div>
               <button class="btn-ghost" id="open-apply-modal" style="padding:5px 10px;font-size:12px;">套裝套用</button>
             </div>
-            <!-- 週幾多選濾鏡 & 搜尋項目 -->
             <div class="filter-bar">
               <input type="search" class="mini-input" id="manage-task-search" placeholder="搜尋項目..." style="padding:8px 11px;font-size:13px;" />
               <div class="weekday-row" id="manage-task-filter-days">
@@ -1136,7 +1135,6 @@
             </div>
           </div>
 
-          <!-- 學員每週固定起訖時間 & 時間規格按鈕 -->
           <div class="card">
             <div class="card-head">
               <div class="card-title"><span id="sched-owner-title">每週固定起訖時間</span></div>
@@ -1151,7 +1149,6 @@
                 <button class="wday-btn" data-sday="6">六</button>
                 <button class="wday-btn" data-sday="0">日</button>
               </div>
-              <!-- 時間規格快選 -->
               <div style="display:flex;gap:6px;flex-wrap:wrap;" id="sched-preset-chips"></div>
               <div style="display:flex;gap:8px;align-items:center;">
                 <input type="time" id="sched-start" class="input-field" value="13:00" style="font-family:var(--font-mono);color-scheme:dark;" />
@@ -1163,7 +1160,6 @@
             </div>
           </div>
 
-          <!-- 自訂時間規格按鈕 -->
           <div class="card">
             <div class="card-head">
               <div class="card-title"><span>時間規格按鈕管理</span></div>
@@ -1279,7 +1275,6 @@
           <input type="time" id="tm-now-time" class="input-field" style="font-family:var(--font-mono);color-scheme:dark;" />
         </div>
       </div>
-      <!-- 晚 Check 補齊快捷微調 -->
       <div style="display:flex;gap:6px;align-items:center;justify-content:flex-end;">
         <span style="font-size:11px;color:var(--muted);margin-right:auto;">完成時間微調：</span>
         <button class="mono-badge" id="tm-nudge-m10" style="cursor:pointer;">-10分</button>
@@ -1355,6 +1350,39 @@
       </div>
       <div id="apply-student-checks" style="display:flex;flex-direction:column;gap:8px;"></div>
       <button class="btn-primary" id="confirm-apply-btn">確認套用</button>
+    </div>
+  </div>
+
+  <!-- Modal: Copy Full Student Setup (不包含賞罰記錄) -->
+  <div class="modal-backdrop" id="copy-student-modal">
+    <div class="modal-box">
+      <div class="card-head" style="margin-bottom:0;">
+        <div class="card-title"><span id="copy-stu-title">複製整套設定</span></div>
+        <button class="icon-btn" id="close-copy-stu-modal">✕</button>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <label class="check-pill">
+          <input type="checkbox" id="copy-opt-tasks" checked />
+          <span id="copy-opt-tasks-lbl">固定事項</span>
+        </label>
+        <div class="mode-switch" id="copy-task-mode-switch" style="width:fit-content;">
+          <button id="copy-mode-replace" class="active-accent">取代目標原有事項</button>
+          <button id="copy-mode-append">保留並追加</button>
+        </div>
+        <label class="check-pill">
+          <input type="checkbox" id="copy-opt-sched" checked />
+          <span>每週固定起訖時間（排班）</span>
+        </label>
+      </div>
+
+      <div style="border-top:1px solid var(--border);padding-top:10px;display:flex;flex-direction:column;gap:8px;">
+        <div style="font-size:12px;color:var(--muted);font-weight:700;">複製給現有學員：</div>
+        <div id="copy-target-checks" style="display:flex;flex-direction:column;gap:6px;max-height:180px;overflow-y:auto;"></div>
+        <input type="text" class="input-field" id="copy-new-stu-name" placeholder="或直接輸入新學員姓名（選填）" />
+      </div>
+
+      <button class="btn-primary" id="confirm-copy-stu-btn">確認複製（不含賞罰紀錄）</button>
     </div>
   </div>
 
@@ -1441,7 +1469,7 @@
       currentStudentId: localStorage.getItem('doudou_cur_student') || null,
       cloudUrl: localStorage.getItem(CLOUD_URL_KEY) || DEFAULT_CLOUD_URL,
       showAllTasksToday: false,
-      manageFilterDays: new Set(), // empty = all
+      manageFilterDays: new Set(),
       manageSearch: '',
       padValue: '',
       padMode: 'penalty',
@@ -1454,6 +1482,8 @@
       pendingTimer: null,
       editingLogId: null,
       editingLogType: 'penalty',
+      copySourceStudentId: null,
+      copyTaskMode: 'replace',
       selectedColor: PALETTE[0].hex,
       applySourceItems: null,
       syncing: false,
@@ -1491,7 +1521,6 @@
       return { state: raw.state || '', timestamp: raw.timestamp || null };
     };
 
-    // Resolve Start/End Punch: checks manual override first, then falls back to Student's Weekly Schedule!
     function getEffectivePunch(sid = state.currentStudentId, date = state.date) {
       const stu = getStudents().find(s => s.id === sid);
       const wday = getWeekday(date);
@@ -1500,20 +1529,12 @@
       const manual = (rec && !rec.deleted && rec.data) ? rec.data : null;
 
       let startTime = null, startAuto = false;
-      if (manual && manual.startTime !== undefined) {
-        startTime = manual.startTime;
-      } else if (sched.start) {
-        startTime = hmToTs(date, sched.start);
-        startAuto = true;
-      }
+      if (manual && manual.startTime !== undefined) startTime = manual.startTime;
+      else if (sched.start) { startTime = hmToTs(date, sched.start); startAuto = true; }
 
       let endTime = null, endAuto = false;
-      if (manual && manual.endTime !== undefined) {
-        endTime = manual.endTime;
-      } else if (sched.end) {
-        endTime = hmToTs(date, sched.end);
-        endAuto = true;
-      }
+      if (manual && manual.endTime !== undefined) endTime = manual.endTime;
+      else if (sched.end) { endTime = hmToTs(date, sched.end); endAuto = true; }
 
       return { startTime, endTime, startAuto, endAuto, manual };
     }
@@ -1691,7 +1712,6 @@
       $('clear-punch-btn').style.display = target.type === 'task' ? 'none' : 'inline-flex';
       $('punch-time-input').value = initialTs ? fmtHM(initialTs) : fmtHM(Date.now());
 
-      // Show Time Preset Pills inside punch-modal for start/end
       const pWrap = $('punch-modal-presets');
       pWrap.innerHTML = '';
       if (target.type === 'start' || target.type === 'end') {
@@ -2008,11 +2028,8 @@
     function toggleTaskCancel(task) {
       const statuses = { ...getDayStatuses() };
       const cur = getStatusInfo(statuses, task.id);
-      if (cur.state === 'cancelled') {
-        delete statuses[task.id];
-      } else {
-        statuses[task.id] = { state: 'cancelled', timestamp: Date.now() };
-      }
+      if (cur.state === 'cancelled') delete statuses[task.id];
+      else statuses[task.id] = { state: 'cancelled', timestamp: Date.now() };
       upsertRecord(`status_${state.date}_${state.currentStudentId}`, 'status', {
         studentId: state.currentStudentId, date: state.date, statuses
       });
@@ -2086,7 +2103,6 @@
     function closeWheel() { state.wheelOpen = false; $('floating-wheel').classList.remove('open'); }
     $('close-wheel-btn').onclick = closeWheel;
 
-    // 「設」按鈕：將即時項目直接設為常設按鈕
     $('pad-save-preset-btn').onclick = (e) => {
       hopEl(e.currentTarget);
       const title = $('pad-custom-item').value.trim();
@@ -2433,7 +2449,6 @@
             }
           }
 
-          // 「消」按鈕 (今日不計)
           const bCancel = document.createElement('button');
           bCancel.className = 'tbtn cancel-pill' + (isCancelled ? ' active' : '');
           bCancel.textContent = '消';
@@ -2511,7 +2526,7 @@
 
     $('toggle-all-tasks').onclick = () => { state.showAllTasksToday = !state.showAllTasksToday; renderHome(); };
 
-    // ==================== MANAGE TASKS (濾鏡 + 搜尋) & PRESET BUTTONS ====================
+    // ==================== MANAGE TASKS & PRESET BUTTONS ====================
     let taskFormMode = 'preset';
     function setTaskFormMode(mode) {
       taskFormMode = mode;
@@ -2530,7 +2545,6 @@
       if (btn) { hopEl(btn); btn.classList.toggle('active'); }
     });
 
-    // Manage task weekday filter (Multi-select) & Search
     $('manage-task-search').oninput = (e) => {
       state.manageSearch = e.target.value.trim().toLowerCase();
       renderManageTasks();
@@ -2541,9 +2555,8 @@
       if (!btn) return;
       hopEl(btn);
       const val = btn.dataset.fday;
-      if (val === 'all') {
-        state.manageFilterDays.clear();
-      } else {
+      if (val === 'all') state.manageFilterDays.clear();
+      else {
         const d = Number(val);
         if (state.manageFilterDays.has(d)) state.manageFilterDays.delete(d);
         else state.manageFilterDays.add(d);
@@ -2805,7 +2818,7 @@
       });
     }
 
-    // ==================== STUDENTS, TIME PRESETS & WEEKLY SCHEDULE ====================
+    // ==================== STUDENTS, SCHEDULE & COPY FULL SETUP ====================
     $('sched-weekdays').addEventListener('click', (e) => {
       const btn = e.target.closest('[data-sday]');
       if (btn) { hopEl(btn); btn.classList.toggle('active'); }
@@ -2864,10 +2877,7 @@
         const mChip = document.createElement('div');
         mChip.className = 'preset-chip';
         mChip.innerHTML = `<span>${tp.start}~${tp.end}</span><button style="color:var(--coral);font-weight:900;">×</button>`;
-        mChip.querySelector('button').onclick = () => {
-          upsertRecord(tp.id, 'time_preset', null, true);
-          renderTimePresets();
-        };
+        mChip.querySelector('button').onclick = () => { upsertRecord(tp.id, 'time_preset', null, true); renderTimePresets(); };
         mWrap.appendChild(mChip);
       });
     }
@@ -2879,16 +2889,12 @@
       grid.innerHTML = '';
       if (!stu) return;
       const ws = stu.weeklySchedule || {};
-      const orderDays = [1, 2, 3, 4, 5, 6, 0];
-      orderDays.forEach(d => {
+      [1, 2, 3, 4, 5, 6, 0].forEach(d => {
         const item = ws[d];
         if (!item) return;
         const cell = document.createElement('div');
         cell.className = 'sched-cell';
-        cell.innerHTML = `
-          <span>週${WEEKDAYS_SHORT[d]} ${item.start}-${item.end}</span>
-          <button style="color:var(--coral);font-weight:900;">×</button>
-        `;
+        cell.innerHTML = `<span>週${WEEKDAYS_SHORT[d]} ${item.start}-${item.end}</span><button style="color:var(--coral);font-weight:900;">×</button>`;
         cell.querySelector('button').onclick = () => {
           const next = { ...ws };
           delete next[d];
@@ -2898,10 +2904,132 @@
         };
         grid.appendChild(cell);
       });
-      if (grid.children.length === 0) {
-        grid.innerHTML = `<div style="color:var(--muted);font-size:12px;">尚未設定固定排班</div>`;
-      }
+      if (grid.children.length === 0) grid.innerHTML = `<div style="color:var(--muted);font-size:12px;">尚未設定固定排班</div>`;
     }
+
+    // 複製學員整套設定 Modal (不含賞罰紀錄)
+    function setCopyTaskMode(mode) {
+      state.copyTaskMode = mode;
+      $('copy-mode-replace').className = mode === 'replace' ? 'active-accent' : '';
+      $('copy-mode-append').className = mode === 'append' ? 'active-accent' : '';
+    }
+    $('copy-mode-replace').onclick = () => setCopyTaskMode('replace');
+    $('copy-mode-append').onclick = () => setCopyTaskMode('append');
+
+    $('copy-opt-tasks').onchange = (e) => {
+      $('copy-task-mode-switch').style.display = e.target.checked ? 'flex' : 'none';
+    };
+
+    function openCopyStudentModal(sourceStu) {
+      state.copySourceStudentId = sourceStu.id;
+      const srcTasks = getTasks(sourceStu.id);
+      $('copy-stu-title').textContent = `複製「${sourceStu.name}」的整套設定`;
+      $('copy-opt-tasks-lbl').textContent = `固定事項（共 ${srcTasks.length} 項）`;
+      $('copy-opt-tasks').checked = true;
+      $('copy-opt-sched').checked = true;
+      $('copy-task-mode-switch').style.display = 'flex';
+      setCopyTaskMode('replace');
+      $('copy-new-stu-name').value = '';
+
+      const wrap = $('copy-target-checks');
+      wrap.innerHTML = '';
+      const others = getStudents().filter(s => s.id !== sourceStu.id);
+      if (others.length === 0) {
+        wrap.innerHTML = `<div style="color:var(--muted);font-size:12px;">尚無其他學員，請於下方直接輸入新學員姓名</div>`;
+      } else {
+        others.forEach(s => {
+          const lbl = document.createElement('label');
+          lbl.style.cssText = 'display:flex;align-items:center;gap:10px;padding:9px 12px;background:var(--surface-2);border-radius:12px;cursor:pointer;';
+          lbl.innerHTML = `
+            <input type="checkbox" value="${s.id}" />
+            <span style="width:10px;height:10px;border-radius:50%;background:${s.color};"></span>
+            <span style="font-size:14px;font-weight:700;">${esc(s.name)}</span>
+          `;
+          wrap.appendChild(lbl);
+        });
+      }
+      $('copy-student-modal').classList.add('open');
+    }
+
+    $('close-copy-stu-modal').onclick = () => $('copy-student-modal').classList.remove('open');
+
+    $('confirm-copy-stu-btn').onclick = () => {
+      const srcStu = getStudents().find(s => s.id === state.copySourceStudentId);
+      if (!srcStu) return;
+
+      const copyTasks = $('copy-opt-tasks').checked;
+      const copySched = $('copy-opt-sched').checked;
+      if (!copyTasks && !copySched) return showToast('請至少勾選一項設定');
+
+      const targetIds = [...document.querySelectorAll('#copy-target-checks input:checked')].map(i => i.value);
+      const newName = $('copy-new-stu-name').value.trim();
+
+      const batch = [];
+      let allStudents = getStudents();
+
+      if (newName) {
+        const newId = 'stu_' + uid();
+        const newStu = {
+          id: newId,
+          name: newName,
+          color: PALETTE[allStudents.length % PALETTE.length].hex,
+          order: allStudents.length,
+          weeklySchedule: copySched ? JSON.parse(JSON.stringify(srcStu.weeklySchedule || {})) : {},
+          createdAt: Date.now()
+        };
+        batch.push({ id: newId, kind: 'student', data: newStu });
+        targetIds.push(newId);
+        state.currentStudentId = newId;
+        localStorage.setItem('doudou_cur_student', newId);
+      }
+
+      if (targetIds.length === 0) return showToast('請選擇目標學員或輸入新學員姓名');
+
+      const srcTasks = getTasks(srcStu.id);
+
+      targetIds.forEach(tid => {
+        const existingStu = allStudents.find(s => s.id === tid);
+        if (existingStu && copySched) {
+          batch.push({
+            id: existingStu.id,
+            kind: 'student',
+            data: {
+              ...existingStu,
+              weeklySchedule: JSON.parse(JSON.stringify(srcStu.weeklySchedule || {}))
+            }
+          });
+        }
+
+        if (copyTasks) {
+          const curTargetTasks = getTasks(tid);
+          let baseOrder = 0;
+          if (state.copyTaskMode === 'replace') {
+            curTargetTasks.forEach(t => batch.push({ id: t.id, kind: 'task', deleted: true }));
+          } else {
+            baseOrder = curTargetTasks.length;
+          }
+
+          srcTasks.forEach((item, idx) => {
+            const newTaskId = 'task_' + uid() + '_' + idx + '_' + Math.random().toString(36).slice(2, 4);
+            batch.push({
+              id: newTaskId,
+              kind: 'task',
+              data: {
+                ...JSON.parse(JSON.stringify(item)),
+                id: newTaskId,
+                studentId: tid,
+                order: baseOrder + idx
+              }
+            });
+          });
+        }
+      });
+
+      batchUpsert(batch);
+      $('copy-student-modal').classList.remove('open');
+      renderAll();
+      showToast(`已複製設定給 ${targetIds.length} 位學員`);
+    };
 
     function renderSwatches() {
       const wrap = $('s-swatches');
@@ -2952,15 +3080,17 @@
         const row = document.createElement('div');
         row.className = 'manage-row';
         row.innerHTML = `
-          <div style="display:flex;align-items:center;gap:10px;">
-            <span style="width:14px;height:14px;border-radius:50%;background:${s.color};"></span>
-            <span style="font-size:15px;font-weight:700;">${esc(s.name)}</span>
+          <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+            <span style="width:14px;height:14px;border-radius:50%;background:${s.color};flex-shrink:0;"></span>
+            <span style="font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(s.name)}</span>
           </div>
-          <div style="display:flex;gap:6px;">
-            <button class="icon-btn" data-act="edit">✎</button>
-            ${list.length > 1 ? `<button class="icon-btn" data-act="del" style="color:var(--coral);">×</button>` : ''}
+          <div style="display:flex;gap:6px;flex-shrink:0;">
+            <button class="icon-btn" data-act="copy" title="複製整套設定給其他學員">⧉</button>
+            <button class="icon-btn" data-act="edit" title="編輯">✎</button>
+            ${list.length > 1 ? `<button class="icon-btn" data-act="del" style="color:var(--coral);" title="刪除">×</button>` : ''}
           </div>
         `;
+        row.querySelector('[data-act="copy"]').onclick = () => openCopyStudentModal(s);
         row.querySelector('[data-act="edit"]').onclick = () => {
           state.editingStudentId = s.id;
           $('student-form-title').textContent = '編輯學員';
@@ -3136,7 +3266,7 @@
       const untouchedTasks = [];
       tasks.forEach(t => {
         const info = getStatusInfo(statuses, t.id);
-        if (info.state === 'cancelled') return; // 「消」代表今日不計
+        if (info.state === 'cancelled') return;
         if (info.state === 'done' && !loggedTaskIds.has(t.id)) {
           events.push({
             kind: 'task_done',
