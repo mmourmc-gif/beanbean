@@ -177,6 +177,10 @@
     }
 
     .workspace { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    .col-stack, #mobile-pad-slot, #desktop-pad-slot, .card, .hero-card, .numpad-panel, .pad-top-row, .pad-display {
+      min-width: 0;
+      max-width: 100%;
+    }
     .col-stack { display: flex; flex-direction: column; gap: 14px; }
 
     /* Hero Card */
@@ -345,6 +349,10 @@
     .floating-wheel {
       display: none;
       position: relative;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      overflow: hidden;
       background: #141417;
       border: 1px solid #3A3A44;
       border-radius: 18px;
@@ -354,7 +362,7 @@
     }
     .floating-wheel.open { display: block; animation: floatNotchPop 0.28s var(--spring); }
     .wheel-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 7px; padding: 0 2px; font-size: 11px; color: var(--muted); font-weight: 700; }
-    .wheel-track { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x proximity; padding: 4px 2px 6px; scrollbar-width: none; }
+    .wheel-track { display: flex; gap: 8px; width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; scroll-snap-type: x proximity; padding: 4px 2px 6px; scrollbar-width: none; }
     .wheel-track::-webkit-scrollbar { display: none; }
     .wheel-pill {
       flex: 0 0 auto;
@@ -1660,7 +1668,9 @@
     const getTasks = (sid = state.currentStudentId) => listByKind('task')
       .filter(t => t.studentId === sid)
       .sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
-    const getPresetBtns = () => listByKind('preset_btn').sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
+    const getPresetBtns = (sid = state.currentStudentId) => listByKind('preset_btn')
+      .filter(b => b.studentId === sid)
+      .sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
     const getTimePresets = () => listByKind('time_preset').sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
     const getPacks = () => listByKind('pack');
     const getTimerRuns = (sid = state.currentStudentId, date = state.date) => listByKind('timer_run')
@@ -1729,9 +1739,25 @@
         recordMap[def.id] = { id: def.id, kind: 'student', updatedAt: 1, deleted: false, data: def, dirty: true };
         saveLocalMap();
       }
-      if (getPresetBtns().length === 0 && !localStorage.getItem('doudou_pbtn_seeded')) {
+      const legacyPbtns = Object.values(recordMap).filter(r => r.kind === 'preset_btn' && !r.deleted && r.data && !r.data.studentId);
+      if (legacyPbtns.length > 0) {
+        const stus = getStudents();
+        const migBatch = [];
+        legacyPbtns.forEach(old => {
+          stus.forEach(s => {
+            const nid = `pbtn_${s.id}_${old.id}`;
+            if (!recordMap[nid]) {
+              migBatch.push({ id: nid, kind: 'preset_btn', data: { ...old.data, id: nid, studentId: s.id } });
+            }
+          });
+          migBatch.push({ id: old.id, kind: 'preset_btn', deleted: true });
+        });
+        if (migBatch.length > 0) batchUpsert(migBatch);
+      }
+      const seedStuId = getStudents()[0]?.id;
+      if (seedStuId && getPresetBtns(seedStuId).length === 0 && !localStorage.getItem('doudou_pbtn_seeded')) {
         localStorage.setItem('doudou_pbtn_seeded', '1');
-        const p1 = { id: 'pbtn_default_1', title: '忘記cmb', type: 'penalty', timerRef: '', timerCond: 'overtime', timerSafe: 10, timerRate: 1, timerReward: 0, order: 0 };
+        const p1 = { id: `pbtn_${seedStuId}_def1`, studentId: seedStuId, title: '忘記cmb', type: 'penalty', timerRef: '', timerCond: 'overtime', timerSafe: 10, timerRate: 1, timerReward: 0, order: 0 };
         recordMap[p1.id] = { id: p1.id, kind: 'preset_btn', updatedAt: 1, deleted: false, data: p1, dirty: true };
         saveLocalMap();
       }
@@ -2222,25 +2248,29 @@
       const note = $('tm-note').value.trim();
       const nowTs = pt.timerRef === 'stopwatch' ? Date.now() : (hmToTs(state.date, $('tm-now-time').value) || Date.now());
 
-      if (pt.runId) upsertRecord(pt.runId, 'timer_run', null, true);
-
       if (amt > 0) {
         addLog({
           type: state.timerResultType, amount: amt, reason: pt.title, note,
-          taskId: pt.taskId || null, statusType: pt.taskId ? 'done' : null, customTimestamp: nowTs
+          taskId: pt.taskId || null,
+          statusType: pt.taskId ? (state.timerResultType === 'penalty' ? 'missed' : 'done') : null,
+          customTimestamp: nowTs,
+          deleteRunId: pt.runId || null
         });
-      } else if (pt.taskId) {
-        const statuses = { ...getDayStatuses() };
-        statuses[pt.taskId] = { state: 'done', timestamp: nowTs };
-        upsertRecord(`status_${state.date}_${state.currentStudentId}`, 'status', {
-          studentId: state.currentStudentId, date: state.date, statuses
-        });
-        renderHome();
-        showToast(`✓ ${pt.title} · 0豆`);
       } else {
+        const batch = [];
+        if (pt.runId) batch.push({ id: pt.runId, kind: 'timer_run', deleted: true });
+        if (pt.taskId) {
+          const statuses = { ...getDayStatuses(), [pt.taskId]: { state: 'done', timestamp: nowTs } };
+          batch.push({
+            id: `status_${state.date}_${state.currentStudentId}`, kind: 'status',
+            data: { studentId: state.currentStudentId, date: state.date, statuses }
+          });
+        }
+        if (batch.length > 0) batchUpsert(batch);
         renderHome();
-        showToast(`${pt.title} · 0豆`);
+        showToast(pt.taskId ? `✓ ${pt.title} · 0豆` : `${pt.title} · 0豆`);
       }
+      state.pendingTimer = null;
       $('timer-modal').classList.remove('open');
     };
 
@@ -2389,7 +2419,7 @@
     $('hp-start').onchange = (e) => { if (e.target.value) { state.heroStart = e.target.value; renderHome(); } };
     $('hp-end').onchange = (e) => { if (e.target.value) { state.heroEnd = e.target.value; renderHome(); } };
 
-    function addLog({ type, amount, reason, taskId = null, statusType = null, note = '', customTimestamp = null }) {
+    function addLog({ type, amount, reason, taskId = null, statusType = null, note = '', customTimestamp = null, deleteRunId = null }) {
       const amt = Math.round((Number(amount) || 0) * 100) / 100;
       if (!state.currentStudentId || amt <= 0) return;
 
@@ -2408,6 +2438,15 @@
         const sidKey = `status_${state.date}_${state.currentStudentId}`;
         const statuses = { ...getDayStatuses(), [taskId]: { state: statusType, timestamp: now } };
         batch.push({ id: sidKey, kind: 'status', data: { studentId: state.currentStudentId, date: state.date, statuses } });
+      }
+      if (deleteRunId) {
+        batch.push({ id: deleteRunId, kind: 'timer_run', deleted: true });
+      }
+      if (taskId) {
+        const taskRunId = `trun_${state.date}_${state.currentStudentId}_${taskId}`;
+        if (taskRunId !== deleteRunId && recordMap[taskRunId] && !recordMap[taskRunId].deleted) {
+          batch.push({ id: taskRunId, kind: 'timer_run', deleted: true });
+        }
       }
 
       const freq = { ...getNumFreq() };
@@ -2617,7 +2656,7 @@
       }
       const id = 'pbtn_' + uid();
       upsertRecord(id, 'preset_btn', {
-        id, title, type: state.padMode, timerRef: '', timerCond: 'overtime', timerSafe: 10, timerRate: 1, timerReward: 0, order: getPresetBtns().length
+        id, studentId: state.currentStudentId, title, type: state.padMode, timerRef: '', timerCond: 'overtime', timerSafe: 10, timerRate: 1, timerReward: 0, order: getPresetBtns().length
       });
       state.padTarget = { id, title, isPresetBtn: true };
       $('pad-custom-item').value = '';
@@ -2725,10 +2764,13 @@
         b.className = 'student-chip' + (s.id === state.currentStudentId ? ' active' : '');
         b.innerHTML = `<span class="dot" style="background:${s.color}"></span><span>${esc(s.name)}</span>`;
         b.onclick = () => {
-          state.currentStudentId = s.id; state.padTarget = null;
+          state.currentStudentId = s.id;
+          state.padTarget = null;
           state.bulkSelected.clear();
+          if (state.editingTaskId) resetTaskForm();
           localStorage.setItem('doudou_cur_student', s.id);
-          hopEl(b); renderAll();
+          hopEl(b);
+          renderAll();
         };
         bar.appendChild(b);
       });
@@ -3469,13 +3511,14 @@
     $('pbtn-timer-ref').onchange = (e) => { $('pbtn-timer-opts').style.display = e.target.value ? 'grid' : 'none'; };
 
     $('add-pbtn-btn').onclick = () => {
+      if (!state.currentStudentId) return;
       const title = $('pbtn-title').value.trim();
       if (!title) return;
       const type = $('pbtn-type').value;
       const timerRef = $('pbtn-timer-ref').value;
       const id = 'pbtn_' + uid();
       upsertRecord(id, 'preset_btn', {
-        id, title, type, timerRef,
+        id, studentId: state.currentStudentId, title, type, timerRef,
         timerCond: $('pbtn-cond').value || 'overtime',
         timerSafe: Number($('pbtn-safe').value) || 0,
         timerRate: Number($('pbtn-rate').value) || 0,
@@ -4475,6 +4518,7 @@
       renderNumpad();
       renderHome();
       if (state.view === 'tasks') { renderManageTasks(); renderManagePresetBtns(); renderManagePacks(); }
+      if (state.view === 'stats') { runRangeQuery(); }
       if (state.view === 'students') { renderSwatches(); renderManageStudents(); }
     }
 
