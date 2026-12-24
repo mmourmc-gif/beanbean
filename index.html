@@ -1921,15 +1921,15 @@
       }
       const legacyPbtns = Object.values(recordMap).filter(r => r.kind === 'preset_btn' && !r.deleted && r.data && !r.data.studentId);
       if (legacyPbtns.length > 0) {
-        const stus = getStudents();
+        const firstStu = getStudents()[0];
         const migBatch = [];
         legacyPbtns.forEach(old => {
-          stus.forEach(s => {
-            const nid = `pbtn_${s.id}_${old.id}`;
+          if (firstStu) {
+            const nid = `pbtn_${firstStu.id}_${old.id}`;
             if (!recordMap[nid]) {
-              migBatch.push({ id: nid, kind: 'preset_btn', data: { ...old.data, id: nid, studentId: s.id } });
+              migBatch.push({ id: nid, kind: 'preset_btn', data: { ...old.data, id: nid, studentId: firstStu.id } });
             }
-          });
+          }
           migBatch.push({ id: old.id, kind: 'preset_btn', deleted: true });
         });
         if (migBatch.length > 0) batchUpsert(migBatch);
@@ -2719,7 +2719,8 @@
       defPill.onclick = () => { state.padTarget = null; state.wheelOpen = false; hopEl(defPill); renderNumpad(); };
       track.appendChild(defPill);
 
-      const btns = getPresetBtns().filter(b => b.type === 'both' || b.type === state.padMode);
+      const sid = state.currentStudentId;
+      const btns = getPresetBtns(sid).filter(b => b.studentId === sid && (b.type === 'both' || b.type === state.padMode));
       btns.forEach(b => {
         const p = document.createElement('button');
         p.className = 'wheel-pill' + (state.padTarget?.id === b.id ? ' active' : '');
@@ -2910,6 +2911,7 @@
         b.onclick = () => {
           state.currentStudentId = s.id;
           state.padTarget = null;
+          state.wheelOpen = false;
           state.bulkSelected.clear();
           if (state.editingTaskId) resetTaskForm();
           localStorage.setItem('doudou_cur_student', s.id);
@@ -2925,6 +2927,7 @@
       $('mode-reward').className = state.padMode === 'reward' ? 'active-reward' : '';
       $('key-submit').className = 'kbtn submit' + (state.padMode === 'reward' ? ' reward-mode' : '');
       $('floating-wheel').classList.toggle('open', state.wheelOpen);
+      if (state.wheelOpen) renderWheel();
 
       const pill = $('pad-reason-pill');
       if (state.padTarget) {
