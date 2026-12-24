@@ -79,7 +79,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      flex-wrap: wrap;
+      gap: 8px 10px;
       padding: 4px 2px 12px;
     }
     .brand-group { display: flex; align-items: center; gap: 10px; }
@@ -120,6 +121,35 @@
       box-shadow: 0 3px 10px rgba(0,0,0,0.35);
     }
 
+    .date-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .date-quick-pills {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .dq-btn {
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      transition: transform 0.2s var(--spring), background 0.15s, color 0.15s;
+    }
+    .dq-btn:active { transform: translateY(-2px) scale(0.95); }
+    .dq-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--ink);
+    }
+
     .date-pill {
       display: flex;
       align-items: center;
@@ -141,7 +171,7 @@
     }
     .date-pill button:active { transform: translateY(-2px) scale(1.1); background: var(--surface-3); color: var(--text); }
     .date-input-wrap { position: relative; padding: 2px 6px; border-radius: 99px; cursor: pointer; }
-    .date-input-wrap input[type="date"] { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; }
+    .date-input-wrap input[type="date"] { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; color-scheme: dark; }
 
     .student-bar {
       display: flex;
@@ -220,6 +250,31 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+
+    .hero-history-box {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 8px;
+      margin-top: 8px;
+      padding: 6px 12px;
+      border-radius: 12px;
+      background: var(--ink);
+      color: #F2F2F5;
+      max-width: 100%;
+    }
+    .hero-history-lbl {
+      font-size: 11px;
+      font-weight: 700;
+      color: #A0A0AA;
+      flex-shrink: 0;
+    }
+    .hero-history-val {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 800;
+      color: #F2F2F5;
+      white-space: nowrap;
     }
 
     .punch-row {
@@ -689,6 +744,13 @@
 
     .manage-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 0; border-bottom: 1px solid var(--border); }
     .manage-row:last-child { border-bottom: none; }
+    .manage-row.dragging { opacity: 0.4; background: var(--surface-2); border-radius: 12px; }
+    .manage-row.drag-over { border-top: 2px solid var(--accent); }
+    .drag-handle {
+      cursor: grab; color: var(--muted); font-size: 16px; padding: 4px 6px 4px 0;
+      user-select: none; touch-action: none; flex-shrink: 0;
+    }
+    .drag-handle:active { cursor: grabbing; color: var(--accent); }
 
     .icon-btn {
       width: 30px; height: 30px; border-radius: 10px;
@@ -814,6 +876,52 @@
       .kbtn { height: 54px; font-size: 21px; }
       .two-col-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
     }
+
+    /* 網頁版（滑鼠環境）常設按鈕視窗加大並自動換行＋可垂直滾動；手機平板保持橫向滑動 */
+    @media (min-width: 860px) and (any-hover: hover) and (any-pointer: fine) {
+      .floating-wheel {
+        padding: 14px;
+      }
+      .wheel-track {
+        flex-wrap: wrap;
+        overflow-x: hidden;
+        overflow-y: auto;
+        max-height: 380px;
+        gap: 9px;
+        scrollbar-width: thin;
+      }
+      .wheel-track::-webkit-scrollbar {
+        display: block;
+        width: 5px;
+      }
+    }
+
+    .card { scroll-margin-top: 14px; }
+    .jump-section-btn {
+      position: fixed;
+      right: 14px;
+      bottom: calc(78px + var(--safe-bottom));
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: rgba(34, 34, 39, 0.92);
+      border: 1px solid #3A3A44;
+      color: var(--text);
+      font-size: 16px;
+      font-weight: 900;
+      display: none;
+      place-items: center;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      z-index: 45;
+      transition: transform 0.24s var(--spring), background 0.15s;
+    }
+    .jump-section-btn.visible { display: grid; }
+    .jump-section-btn:active { transform: scale(0.9); background: var(--accent); color: var(--ink); }
+    @media (min-width: 860px) {
+      .jump-section-btn { right: 24px; bottom: 24px; }
+    }
   </style>
 </head>
 <body>
@@ -832,13 +940,20 @@
         </nav>
       </div>
 
-      <div class="date-pill">
-        <button id="prev-day" aria-label="前一天">‹</button>
-        <div class="date-input-wrap">
-          <span id="date-label">----/--/--</span>
-          <input type="date" id="date-picker" />
+      <div class="date-controls">
+        <div class="date-quick-pills" id="date-quick-pills">
+          <button class="dq-btn" data-qday="0">今日</button>
+          <button class="dq-btn" data-qday="-1">昨日</button>
+          <button class="dq-btn" data-qday="-2">前日</button>
         </div>
-        <button id="next-day" aria-label="後一天">›</button>
+        <div class="date-pill">
+          <button id="prev-day" aria-label="前一天">‹</button>
+          <div class="date-input-wrap" id="date-input-wrap" title="點擊選擇特定日期">
+            <span id="date-label">----/--/--</span>
+            <input type="date" id="date-picker" />
+          </div>
+          <button id="next-day" aria-label="後一天">›</button>
+        </div>
       </div>
     </header>
 
@@ -857,6 +972,10 @@
                   <span class="hero-tag" id="hero-progress">0/0 完成</span>
                 </div>
                 <div class="hero-name" id="hero-name">---</div>
+                <div class="hero-history-box" id="hero-history-box">
+                  <span class="hero-history-lbl">歷史累積</span>
+                  <span class="hero-history-val" id="hero-history-val">總拋棄 0 豆</span>
+                </div>
               </div>
 
               <button class="hero-total-btn" id="open-export-btn">
@@ -1202,6 +1321,8 @@
         <div class="card-head">
           <div class="card-title"><span>區間合計查詢</span></div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="mono-badge" data-range="yesterday" style="cursor:pointer;">昨日</button>
+            <button class="mono-badge" data-range="before_yesterday" style="cursor:pointer;">前日</button>
             <button class="mono-badge" data-range="7" style="cursor:pointer;">近7日</button>
             <button class="mono-badge" data-range="30" style="cursor:pointer;">近30日</button>
             <button class="mono-badge" data-range="month" style="cursor:pointer;">本月</button>
@@ -1346,6 +1467,7 @@
     </button>
   </nav>
 
+  <button class="jump-section-btn" id="jump-section-btn" title="跳至下方區塊 / 回到頂部">↓</button>
   <!-- Modal: Export Card -->
   <div class="modal-backdrop" id="export-modal">
     <div class="modal-box">
@@ -1668,9 +1790,37 @@
     const getTasks = (sid = state.currentStudentId) => listByKind('task')
       .filter(t => t.studentId === sid)
       .sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
-    const getPresetBtns = (sid = state.currentStudentId) => listByKind('preset_btn')
-      .filter(b => b.studentId === sid)
-      .sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
+    const getBtnFreq = () => {
+      const rec = recordMap['stats_btn_freq'];
+      return (rec && !rec.deleted && rec.data?.counts) ? rec.data.counts : {};
+    };
+
+    const getPresetBtns = (sid = state.currentStudentId) => {
+      const freq = getBtnFreq();
+      const logCounts = {};
+      Object.values(recordMap).forEach(r => {
+        if (r.kind === 'log' && !r.deleted && r.data && r.data.studentId === sid && r.data.reason) {
+          logCounts[r.data.reason] = (logCounts[r.data.reason] || 0) + 1;
+        }
+      });
+      const scoreOf = (b) => freq[b.id] ?? logCounts[b.title] ?? 0;
+      return listByKind('preset_btn')
+        .filter(b => b.studentId === sid)
+        .sort((a, b) => (scoreOf(b) - scoreOf(a)) || ((a.order ?? 999) - (b.order ?? 999)));
+    };
+
+    function buildBtnFreqPatch(btnId, title) {
+      if (!btnId) return null;
+      const freq = { ...getBtnFreq() };
+      let base = freq[btnId];
+      if (base === undefined) {
+        base = Object.values(recordMap).filter(r =>
+          r.kind === 'log' && !r.deleted && r.data && r.data.studentId === state.currentStudentId && r.data.reason === title
+        ).length;
+      }
+      freq[btnId] = base + 1;
+      return { id: 'stats_btn_freq', kind: 'freq', data: { counts: freq } };
+    }
     const getTimePresets = () => listByKind('time_preset').sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
     const getPacks = () => listByKind('pack');
     const getTimerRuns = (sid = state.currentStudentId, date = state.date) => listByKind('timer_run')
@@ -1897,6 +2047,18 @@
     $('prev-day').onclick = () => setDate(shiftDate(state.date, -1));
     $('next-day').onclick = () => setDate(shiftDate(state.date, 1));
     $('date-picker').onchange = (e) => { if (e.target.value) setDate(e.target.value); };
+    $('date-input-wrap').onclick = () => {
+      const dp = $('date-picker');
+      if (dp && typeof dp.showPicker === 'function') {
+        try { dp.showPicker(); } catch {}
+      }
+    };
+    document.querySelectorAll('[data-qday]').forEach(btn => {
+      btn.onclick = () => {
+        hopEl(btn);
+        setDate(shiftDate(todayStr(), Number(btn.dataset.qday)));
+      };
+    });
 
     // ==================== 起訖打卡 & 規格套用 ====================
     function savePunchField(field, ts) {
@@ -2254,7 +2416,8 @@
           taskId: pt.taskId || null,
           statusType: pt.taskId ? (state.timerResultType === 'penalty' ? 'missed' : 'done') : null,
           customTimestamp: nowTs,
-          deleteRunId: pt.runId || null
+          deleteRunId: pt.runId || null,
+          presetBtnId: pt.presetBtnId || null
         });
       } else {
         const batch = [];
@@ -2271,74 +2434,6 @@
         showToast(pt.taskId ? `✓ ${pt.title} · 0豆` : `${pt.title} · 0豆`);
       }
       state.pendingTimer = null;
-      $('timer-modal').classList.remove('open');
-    };
-
-    function nudgeTimerNow(deltaMin) {
-      const curHM = $('tm-now-time').value || fmtHM(Date.now());
-      const ts = (hmToTs(state.date, curHM) || Date.now()) + deltaMin * 60000;
-      $('tm-now-time').value = fmtHM(ts);
-      recalcTimerModal();
-    }
-    $('tm-nudge-m10').onclick = () => nudgeTimerNow(-10);
-    $('tm-nudge-m5').onclick = () => nudgeTimerNow(-5);
-    $('tm-nudge-m1').onclick = () => nudgeTimerNow(-1);
-    $('tm-nudge-now').onclick = () => { $('tm-now-time').value = fmtHM(Date.now()); recalcTimerModal(); };
-
-    $('tm-ref-time').oninput = recalcTimerModal;
-    $('tm-now-time').oninput = recalcTimerModal;
-    $('close-timer-modal').onclick = () => $('timer-modal').classList.remove('open');
-
-    function syncEditedPunchFromTimer() {
-      const pt = state.pendingTimer;
-      const refHM = $('tm-ref-time').value;
-      if (!pt || !refHM) return;
-      const newRefTs = hmToTs(state.date, refHM);
-      const punch = getEffectivePunch();
-      const field = pt.timerRef === 'end' ? 'endTime' : 'startTime';
-      if (punch[field] !== newRefTs) savePunchField(field, newRefTs);
-    }
-
-    $('tm-zero-btn').onclick = () => {
-      const pt = state.pendingTimer;
-      if (!pt || !pt.taskId) return;
-      syncEditedPunchFromTimer();
-      const nowTs = hmToTs(state.date, $('tm-now-time').value) || Date.now();
-      const statuses = { ...getDayStatuses() };
-      statuses[pt.taskId] = { state: 'done', timestamp: nowTs };
-      upsertRecord(`status_${state.date}_${state.currentStudentId}`, 'status', {
-        studentId: state.currentStudentId, date: state.date, statuses
-      });
-      $('timer-modal').classList.remove('open');
-      renderHome();
-      showToast(`✓ ${pt.title} · 0豆`);
-    };
-
-    $('tm-confirm-btn').onclick = () => {
-      const pt = state.pendingTimer;
-      if (!pt) return;
-      syncEditedPunchFromTimer();
-
-      const amt = Math.round((parseFloat($('tm-amount').value) || 0) * 100) / 100;
-      const note = $('tm-note').value.trim();
-      const nowTs = hmToTs(state.date, $('tm-now-time').value) || Date.now();
-
-      if (amt > 0) {
-        addLog({
-          type: state.timerResultType, amount: amt, reason: pt.title, note,
-          taskId: pt.taskId || null, statusType: pt.taskId ? 'done' : null, customTimestamp: nowTs
-        });
-      } else if (pt.taskId) {
-        const statuses = { ...getDayStatuses() };
-        statuses[pt.taskId] = { state: 'done', timestamp: nowTs };
-        upsertRecord(`status_${state.date}_${state.currentStudentId}`, 'status', {
-          studentId: state.currentStudentId, date: state.date, statuses
-        });
-        renderHome();
-        showToast(`✓ ${pt.title} · 0豆`);
-      } else {
-        showToast(`${pt.title} · 0豆`);
-      }
       $('timer-modal').classList.remove('open');
     };
 
@@ -2419,7 +2514,7 @@
     $('hp-start').onchange = (e) => { if (e.target.value) { state.heroStart = e.target.value; renderHome(); } };
     $('hp-end').onchange = (e) => { if (e.target.value) { state.heroEnd = e.target.value; renderHome(); } };
 
-    function addLog({ type, amount, reason, taskId = null, statusType = null, note = '', customTimestamp = null, deleteRunId = null }) {
+    function addLog({ type, amount, reason, taskId = null, statusType = null, note = '', customTimestamp = null, deleteRunId = null, presetBtnId = null }) {
       const amt = Math.round((Number(amount) || 0) * 100) / 100;
       if (!state.currentStudentId || amt <= 0) return;
 
@@ -2453,6 +2548,8 @@
       const k = fmtNum(amt);
       freq[k] = (freq[k] || 0) + 1;
       batch.push({ id: 'stats_num_freq', kind: 'freq', data: { counts: freq } });
+      const btnPatch = buildBtnFreqPatch(presetBtnId, entry.reason);
+      if (btnPatch) batch.push(btnPatch);
 
       batchUpsert(batch);
       if (!note && typedNote) $('pad-note').value = '';
@@ -2590,7 +2687,7 @@
           hopEl(p); state.wheelOpen = false; renderNumpad();
           if (b.timerRef) {
             openTimerConfirmModal({
-              title: b.title, taskId: null,
+              title: b.title, taskId: null, presetBtnId: b.id,
               timerRef: b.timerRef,
               timerCond: b.timerCond || (b.type === 'reward' ? 'early' : 'overtime'),
               timerSafe: b.timerSafe ?? 10,
@@ -2635,6 +2732,10 @@
         timerRate: Number($('pt-rate').value) || 0,
         timerReward: Number($('pt-rew').value) || 0
       });
+      if (state.padTarget?.isPresetBtn) {
+        const bp = buildBtnFreqPatch(state.padTarget.id, title);
+        if (bp) upsertRecord(bp.id, bp.kind, bp.data);
+      }
       $('pad-custom-item').value = '';
       $('pad-note').value = '';
       state.padTarget = null;
@@ -2674,7 +2775,8 @@
       const taskId = (state.padTarget && !state.padTarget.isPresetBtn) ? state.padTarget.id : null;
       const statusType = taskId ? (state.padMode === 'penalty' ? 'missed' : 'done') : null;
 
-      addLog({ type: state.padMode, amount: val, reason, taskId, statusType });
+      const presetBtnId = state.padTarget?.isPresetBtn ? state.padTarget.id : null;
+      addLog({ type: state.padMode, amount: val, reason, taskId, statusType, presetBtnId });
       state.padValue = ''; state.padTarget = null; $('pad-custom-item').value = '';
       state.lastTap = { key: null, time: 0, wasEmpty: false };
       closeWheel(); renderNumpad();
@@ -2817,7 +2919,8 @@
           const customItem = $('pad-custom-item').value.trim();
           const reason = state.padTarget ? state.padTarget.title : (customItem || (state.padMode === 'penalty' ? '日常罰' : '日常賞'));
           const taskId = (state.padTarget && !state.padTarget.isPresetBtn) ? state.padTarget.id : null;
-          addLog({ type: state.padMode, amount: num, reason, taskId, statusType: taskId ? (state.padMode === 'penalty' ? 'missed' : 'done') : null });
+          const presetBtnId = state.padTarget?.isPresetBtn ? state.padTarget.id : null;
+          addLog({ type: state.padMode, amount: num, reason, taskId, statusType: taskId ? (state.padMode === 'penalty' ? 'missed' : 'done') : null, presetBtnId });
           state.padTarget = null; $('pad-custom-item').value = ''; renderNumpad();
         };
         chipsWrap.appendChild(c);
@@ -2832,6 +2935,11 @@
 
       $('date-label').textContent = state.date.replace(/-/g, '/');
       $('date-picker').value = state.date;
+      const tToday = todayStr();
+      document.querySelectorAll('[data-qday]').forEach(btn => {
+        const target = shiftDate(tToday, Number(btn.dataset.qday));
+        btn.classList.toggle('active', state.date === target);
+      });
 
       const wday = getWeekday(state.date);
       $('hero-weekday').textContent = `週${WEEKDAYS_SHORT[wday]}`;
@@ -2848,6 +2956,10 @@
       $('hero-total').textContent = fmtNum(totals.absNet);
       $('hero-np').textContent = totals.npText;
       $('open-export-btn').classList.toggle('win-mode', totals.diff > 0);
+
+      const allStuLogs = listByKind('log').filter(l => l.studentId === state.currentStudentId);
+      const allStuTotals = calcTotals(allStuLogs);
+      $('hero-history-val').textContent = `總${allStuTotals.verb} ${fmtNum(allStuTotals.absNet)} 豆`;
 
       const punch = getEffectivePunch();
       const sb = $('punch-start-btn'), eb = $('punch-end-btn');
@@ -3413,18 +3525,25 @@
       resetTaskForm(); renderAll(); showToast('已儲存固定事項');
     };
 
-    function moveTaskFiltered(taskId, dir, visibleList) {
-      const idx = visibleList.findIndex(t => t.id === taskId);
-      const swapIdx = idx + dir;
-      if (idx < 0 || swapIdx < 0 || swapIdx >= visibleList.length) return;
-      const a = visibleList[idx];
-      const b = visibleList[swapIdx];
-      batchUpsert([
-        { id: a.id, kind: 'task', data: { ...a, order: b.order } },
-        { id: b.id, kind: 'task', data: { ...b, order: a.order } }
-      ]);
+    function reorderFilteredTasks(fromIdx, toIdx, visibleList) {
+      if (fromIdx === toIdx || fromIdx < 0 || toIdx < 0 || fromIdx >= visibleList.length || toIdx >= visibleList.length) return;
+      const allTasks = getTasks();
+      const visIds = new Set(visibleList.map(t => t.id));
+      const slots = [];
+      allTasks.forEach((t, idx) => { if (visIds.has(t.id)) slots.push(idx); });
+      const reordered = [...visibleList];
+      const [moved] = reordered.splice(fromIdx, 1);
+      reordered.splice(toIdx, 0, moved);
+      const nextAll = [...allTasks];
+      slots.forEach((slotIdx, i) => { nextAll[slotIdx] = reordered[i]; });
+      const batch = nextAll.map((t, idx) => ({ id: t.id, kind: 'task', data: { ...t, order: idx } }));
+      batchUpsert(batch);
       renderManageTasks();
+      renderHome();
     }
+
+    let dragTaskIdx = null;
+    let touchOverIdx = null;
 
     function renderManageTasks() {
       const stu = getCurStudent();
@@ -3453,22 +3572,75 @@
 
         const row = document.createElement('div');
         row.className = 'manage-row';
+        row.draggable = true;
+        row.dataset.idx = i;
         const chkHtml = state.bulkMode
-          ? `<input type="checkbox" data-act="chk" ${state.bulkSelected.has(t.id) ? 'checked' : ''} style="margin-right:8px;transform:scale(1.15);" />` : '';
+          ? `<input type="checkbox" data-act="chk" ${state.bulkSelected.has(t.id) ? 'checked' : ''} style="margin-right:4px;transform:scale(1.15);" />` : '';
 
         row.innerHTML = `
           ${chkHtml}
+          <span class="drag-handle" title="拖曳排序">⠿</span>
           <div style="min-width:0;flex:1;">
             <div style="font-size:14px;font-weight:700;">${esc(t.title)}</div>
             <div style="font-size:11px;color:var(--muted);font-family:var(--font-mono);margin-top:2px;">${sub}</div>
           </div>
           <div style="display:flex;gap:5px;flex-shrink:0;">
-            <button class="icon-btn" data-act="up" ${i === 0 ? 'disabled style="opacity:.3"' : ''}>↑</button>
-            <button class="icon-btn" data-act="down" ${i === list.length - 1 ? 'disabled style="opacity:.3"' : ''}>↓</button>
             <button class="icon-btn" data-act="edit">✎</button>
             <button class="icon-btn" data-act="del" style="color:var(--coral);">×</button>
           </div>
         `;
+        row.addEventListener('dragstart', (e) => {
+          dragTaskIdx = i;
+          e.dataTransfer.effectAllowed = 'move';
+          row.classList.add('dragging');
+        });
+        row.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          if (dragTaskIdx !== null && dragTaskIdx !== i) row.classList.add('drag-over');
+        });
+        row.addEventListener('dragleave', () => row.classList.remove('drag-over'));
+        row.addEventListener('drop', (e) => {
+          e.preventDefault();
+          row.classList.remove('drag-over');
+          if (dragTaskIdx !== null && dragTaskIdx !== i) {
+            reorderFilteredTasks(dragTaskIdx, i, list);
+          }
+          dragTaskIdx = null;
+        });
+        row.addEventListener('dragend', () => {
+          dragTaskIdx = null;
+          wrap.querySelectorAll('.manage-row').forEach(r => r.classList.remove('dragging', 'drag-over'));
+        });
+
+        const handle = row.querySelector('.drag-handle');
+        handle.addEventListener('touchstart', () => {
+          dragTaskIdx = i;
+          touchOverIdx = i;
+          row.classList.add('dragging');
+        }, { passive: true });
+        handle.addEventListener('touchmove', (e) => {
+          if (dragTaskIdx === null) return;
+          e.preventDefault();
+          const touch = e.touches[0];
+          const el = document.elementFromPoint(touch.clientX, touch.clientY);
+          const targetRow = el?.closest('#manage-task-list .manage-row');
+          wrap.querySelectorAll('.manage-row').forEach(r => r.classList.remove('drag-over'));
+          if (targetRow && targetRow.dataset.idx !== undefined) {
+            touchOverIdx = Number(targetRow.dataset.idx);
+            if (touchOverIdx !== dragTaskIdx) targetRow.classList.add('drag-over');
+          }
+        }, { passive: false });
+        handle.addEventListener('touchend', () => {
+          const from = dragTaskIdx;
+          const to = touchOverIdx;
+          dragTaskIdx = null;
+          touchOverIdx = null;
+          wrap.querySelectorAll('.manage-row').forEach(r => r.classList.remove('dragging', 'drag-over'));
+          if (from !== null && to !== null && from !== to) {
+            reorderFilteredTasks(from, to, list);
+          }
+        });
+
         if (state.bulkMode) {
           row.querySelector('[data-act="chk"]').onchange = (e) => {
             if (e.target.checked) state.bulkSelected.add(t.id);
@@ -3476,8 +3648,6 @@
             $('bulk-delete-btn').textContent = `刪除所選 (${state.bulkSelected.size})`;
           };
         }
-        row.querySelector('[data-act="up"]').onclick = () => moveTaskFiltered(t.id, -1, list);
-        row.querySelector('[data-act="down"]').onclick = () => moveTaskFiltered(t.id, 1, list);
         row.querySelector('[data-act="edit"]').onclick = () => {
           state.editingTaskId = t.id;
           $('task-form-title').textContent = '編輯事項';
@@ -4000,8 +4170,18 @@
       btn.onclick = () => {
         const end = todayStr();
         const r = btn.dataset.range;
-        $('range-end').value = end;
-        $('range-start').value = r === 'month' ? (end.slice(0, 8) + '01') : shiftDate(end, -(Number(r) - 1));
+        if (r === 'yesterday') {
+          const d = shiftDate(end, -1);
+          $('range-start').value = d;
+          $('range-end').value = d;
+        } else if (r === 'before_yesterday') {
+          const d = shiftDate(end, -2);
+          $('range-start').value = d;
+          $('range-end').value = d;
+        } else {
+          $('range-end').value = end;
+          $('range-start').value = r === 'month' ? (end.slice(0, 8) + '01') : shiftDate(end, -(Number(r) - 1));
+        }
         runRangeQuery();
       };
     });
@@ -4127,10 +4307,13 @@
       return { events, untouchedTasks };
     }
 
-    function renderExportCard({ mode, titleName, accent, dateText, logs, tasks = [], statuses = {}, punch = null, start = null, end = null, scope = '__current__' }) {
+    function renderExportCard({ mode, titleName, accent, dateText, logs, tasks = [], statuses = {}, punch = null, start = null, end = null, scope = '__current__', studentId = null }) {
       const totals = calcTotals(logs);
       const isWin = totals.diff > 0;
       const winColor = getDeepColor(accent);
+
+      const histLogs = studentId ? listByKind('log').filter(l => l.studentId === studentId) : listByKind('log');
+      const histTotals = calcTotals(histLogs);
 
       const canvas = $('export-canvas');
       const W = 800;
@@ -4148,28 +4331,44 @@
       ctx.fillStyle = '#1A1A1D'; ctx.fill();
       ctx.strokeStyle = '#2C2C32'; ctx.lineWidth = 2; ctx.stroke();
 
-      const heroH = 196;
+      const heroH = 216;
       roundRect(ctx, 46, 46, W - 92, heroH, 28);
       ctx.fillStyle = accent; ctx.fill();
 
       ctx.font = '700 15px "JetBrains Mono", monospace';
       const dateW = Math.min(410, ctx.measureText(dateText).width + 36);
       ctx.strokeStyle = 'rgba(18,18,21,0.35)'; ctx.lineWidth = 1.5;
-      roundRect(ctx, 72, 70, dateW, 32, 16); ctx.stroke();
+      roundRect(ctx, 72, 66, dateW, 30, 15); ctx.stroke();
       ctx.fillStyle = '#121215';
-      ctx.fillText(dateText, 90, 91);
+      ctx.fillText(dateText, 90, 86);
 
-      ctx.font = '900 42px "Noto Sans TC", sans-serif';
-      ctx.fillText(titleName, 72, 160);
+      ctx.font = '900 40px "Noto Sans TC", sans-serif';
+      ctx.fillText(titleName, 72, 144);
 
       if (isSingleDay && (punch?.startTime || punch?.endTime)) {
         ctx.font = '700 14px "JetBrains Mono", monospace';
         ctx.fillStyle = 'rgba(18,18,21,0.72)';
-        ctx.fillText(`起 ${punch.startTime ? fmtHM(punch.startTime) : '--:--'}   訖 ${punch.endTime ? fmtHM(punch.endTime) : '--:--'}`, 72, 198);
+        ctx.fillText(`起 ${punch.startTime ? fmtHM(punch.startTime) : '--:--'}   訖 ${punch.endTime ? fmtHM(punch.endTime) : '--:--'}`, 72, 174);
       }
 
+      const histLbl = '歷史累積';
+      const histVal = `總${histTotals.verb} ${fmtNum(histTotals.absNet)} 豆`;
+      ctx.font = '700 13px "Noto Sans TC", sans-serif';
+      const hlW = ctx.measureText(histLbl).width;
+      ctx.font = '800 19px "JetBrains Mono", "Noto Sans TC", sans-serif';
+      const hvW = ctx.measureText(histVal).width;
+      const histBoxW = Math.min(360, hlW + hvW + 40);
+      roundRect(ctx, 72, 194, histBoxW, 44, 14);
+      ctx.fillStyle = '#121215'; ctx.fill();
+      ctx.font = '700 13px "Noto Sans TC", sans-serif';
+      ctx.fillStyle = '#A0A0AA';
+      ctx.fillText(histLbl, 86, 221);
+      ctx.font = '800 19px "JetBrains Mono", "Noto Sans TC", sans-serif';
+      ctx.fillStyle = '#F2F2F5';
+      ctx.fillText(histVal, 86 + hlW + 12, 222);
+
       if (isWin) {
-        roundRect(ctx, W - 266, 62, 198, 156, 22);
+        roundRect(ctx, W - 266, 62, 198, 166, 22);
         ctx.fillStyle = 'rgba(255, 255, 255, 0.44)';
         ctx.fill();
         ctx.strokeStyle = winColor;
@@ -4442,13 +4641,14 @@
         dateText: hRange.label,
         logs, tasks,
         statuses: getDayStatuses(),
-        punch: isSingleDay ? getEffectivePunch() : null
+        punch: isSingleDay ? getEffectivePunch() : null,
+        studentId: state.currentStudentId
       });
       $('export-modal').classList.add('open');
     };
 
     $('open-stats-export-btn').onclick = () => {
-      const { start, end, scope, logs } = getRangeData();
+      const { start, end, scope, sid, logs } = getRangeData();
       const stu = scope === '__current__' ? getCurStudent() : null;
       $('export-modal-title').textContent = '統計表單';
       state.exportDownloadName = `豆豆統計_${stu ? stu.name : '全部'}_${start}_${end}.png`;
@@ -4457,7 +4657,8 @@
         titleName: stu ? stu.name : '全部學員',
         accent: stu ? stu.color : PALETTE[3].hex,
         dateText: `${fmtDateW(start)} ~ ${fmtDateW(end)}`,
-        logs, start, end, scope
+        logs, start, end, scope,
+        studentId: sid
       });
       $('export-modal').classList.add('open');
     };
@@ -4520,6 +4721,7 @@
       if (state.view === 'tasks') { renderManageTasks(); renderManagePresetBtns(); renderManagePacks(); }
       if (state.view === 'stats') { runRangeQuery(); }
       if (state.view === 'students') { renderSwatches(); renderManageStudents(); }
+      setTimeout(updateJumpSectionBtn, 50);
     }
 
     ensureSeed();
@@ -4527,6 +4729,43 @@
     renderAll();
     if (state.cloudUrl) syncCloud();
 
+    function getBottomSectionEl() {
+      if (state.view === 'home') return $('today-log-list')?.closest('.card');
+      const cards = document.querySelectorAll(`#view-${state.view} .card`);
+      return cards.length ? cards[cards.length - 1] : null;
+    }
+
+    function updateJumpSectionBtn() {
+      const btn = $('jump-section-btn');
+      const target = getBottomSectionEl();
+      const canScroll = document.documentElement.scrollHeight > window.innerHeight + 70;
+      if (!btn || !target || !canScroll) {
+        if (btn) btn.classList.remove('visible');
+        return;
+      }
+      btn.classList.add('visible');
+      const rect = target.getBoundingClientRect();
+      const atBottom = rect.top <= 140 || (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 60);
+      btn.textContent = atBottom ? '↑' : '↓';
+      btn.title = atBottom ? '回到頂部' : '跳至下方區塊';
+    }
+
+    $('jump-section-btn').onclick = () => {
+      const target = getBottomSectionEl();
+      if (!target) return;
+      hopEl($('jump-section-btn'));
+      const rect = target.getBoundingClientRect();
+      const atBottom = rect.top <= 140 || (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 60);
+      if (atBottom) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    };
+
+    window.addEventListener('scroll', updateJumpSectionBtn, { passive: true });
+    window.addEventListener('resize', updateJumpSectionBtn);
+    setTimeout(updateJumpSectionBtn, 120);
     window.addEventListener('focus', () => { if (state.cloudUrl) syncCloud(); });
     setInterval(() => { if (state.cloudUrl && !document.hidden) syncCloud(); }, 15000);
   </script>
