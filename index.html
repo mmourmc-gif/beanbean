@@ -252,29 +252,52 @@
       text-overflow: ellipsis;
     }
 
-    .hero-history-box {
-      display: inline-flex;
-      align-items: baseline;
+    .hero-totals-group {
+      display: flex;
+      align-items: stretch;
       gap: 8px;
-      margin-top: 8px;
-      padding: 6px 12px;
-      border-radius: 12px;
+      flex-shrink: 0;
+    }
+    .hero-history-box {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      text-align: right;
+      padding: 10px 13px;
+      border-radius: 20px;
       background: var(--ink);
       color: #F2F2F5;
-      max-width: 100%;
+      flex-shrink: 0;
     }
     .hero-history-lbl {
       font-size: 11px;
-      font-weight: 700;
-      color: #A0A0AA;
-      flex-shrink: 0;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      color: #D2D2DC;
+      margin-bottom: 1px;
     }
-    .hero-history-val {
+    .hero-history-num {
       font-family: var(--font-mono);
-      font-size: 15px;
+      font-size: 24px;
       font-weight: 800;
+      line-height: 1.1;
       color: #F2F2F5;
-      white-space: nowrap;
+      display: flex;
+      align-items: baseline;
+      justify-content: flex-end;
+      gap: 3px;
+    }
+    .hero-history-unit {
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 900;
+    }
+    .hero-history-sub {
+      margin-top: 4px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: #8E8E98;
     }
 
     .punch-row {
@@ -972,23 +995,30 @@
                   <span class="hero-tag" id="hero-progress">0/0 完成</span>
                 </div>
                 <div class="hero-name" id="hero-name">---</div>
-                <div class="hero-history-box" id="hero-history-box">
-                  <span class="hero-history-lbl">歷史累積</span>
-                  <span class="hero-history-val" id="hero-history-val">總拋棄 0 豆</span>
-                </div>
               </div>
 
-              <button class="hero-total-btn" id="open-export-btn">
-                <div class="hero-verb" id="hero-verb">拋棄</div>
-                <div class="hero-total-num">
-                  <span id="hero-total">0</span>
-                  <span class="hero-total-unit">豆</span>
+              <div class="hero-totals-group">
+                <div class="hero-history-box" id="hero-history-box">
+                  <div class="hero-history-lbl" id="hero-history-lbl">總拋棄</div>
+                  <div class="hero-history-num">
+                    <span id="hero-history-total">0</span>
+                    <span class="hero-history-unit">豆</span>
+                  </div>
+                  <div class="hero-history-sub">歷史累積</div>
                 </div>
-                <div class="hero-total-sub">
-                  <span id="hero-np">-0+0</span>
-                  <span>↗</span>
-                </div>
-              </button>
+
+                <button class="hero-total-btn" id="open-export-btn">
+                  <div class="hero-verb" id="hero-verb">拋棄</div>
+                  <div class="hero-total-num">
+                    <span id="hero-total">0</span>
+                    <span class="hero-total-unit">豆</span>
+                  </div>
+                  <div class="hero-total-sub">
+                    <span id="hero-np">-0+0</span>
+                    <span>↗</span>
+                  </div>
+                </button>
+              </div>
             </div>
 
             <div class="punch-row">
@@ -2971,7 +3001,8 @@
 
       const allStuLogs = listByKind('log').filter(l => l.studentId === state.currentStudentId);
       const allStuTotals = calcTotals(allStuLogs);
-      $('hero-history-val').textContent = `總${allStuTotals.verb} ${fmtNum(allStuTotals.absNet)} 豆`;
+      $('hero-history-lbl').textContent = `總${allStuTotals.verb}`;
+      $('hero-history-total').textContent = fmtNum(allStuTotals.absNet);
 
       const punch = getEffectivePunch();
       const sb = $('punch-start-btn'), eb = $('punch-end-btn');
@@ -4343,44 +4374,50 @@
       ctx.fillStyle = '#1A1A1D'; ctx.fill();
       ctx.strokeStyle = '#2C2C32'; ctx.lineWidth = 2; ctx.stroke();
 
-      const heroH = 216;
+      const heroH = 204;
       roundRect(ctx, 46, 46, W - 92, heroH, 28);
       ctx.fillStyle = accent; ctx.fill();
 
       ctx.font = '700 15px "JetBrains Mono", monospace';
-      const dateW = Math.min(410, ctx.measureText(dateText).width + 36);
+      const dateW = Math.min(270, ctx.measureText(dateText).width + 36);
       ctx.strokeStyle = 'rgba(18,18,21,0.35)'; ctx.lineWidth = 1.5;
-      roundRect(ctx, 72, 66, dateW, 30, 15); ctx.stroke();
+      roundRect(ctx, 72, 68, dateW, 32, 16); ctx.stroke();
       ctx.fillStyle = '#121215';
-      ctx.fillText(dateText, 90, 86);
+      ctx.fillText(dateText, 90, 89);
 
       ctx.font = '900 40px "Noto Sans TC", sans-serif';
-      ctx.fillText(titleName, 72, 144);
+      ctx.fillText(titleName, 72, 154);
 
       if (isSingleDay && (punch?.startTime || punch?.endTime)) {
         ctx.font = '700 14px "JetBrains Mono", monospace';
         ctx.fillStyle = 'rgba(18,18,21,0.72)';
-        ctx.fillText(`起 ${punch.startTime ? fmtHM(punch.startTime) : '--:--'}   訖 ${punch.endTime ? fmtHM(punch.endTime) : '--:--'}`, 72, 174);
+        ctx.fillText(`起 ${punch.startTime ? fmtHM(punch.startTime) : '--:--'}   訖 ${punch.endTime ? fmtHM(punch.endTime) : '--:--'}`, 72, 196);
       }
 
-      const histLbl = '歷史累積';
-      const histVal = `總${histTotals.verb} ${fmtNum(histTotals.absNet)} 豆`;
-      ctx.font = '700 13px "Noto Sans TC", sans-serif';
-      const hlW = ctx.measureText(histLbl).width;
-      ctx.font = '800 19px "JetBrains Mono", "Noto Sans TC", sans-serif';
-      const hvW = ctx.measureText(histVal).width;
-      const histBoxW = Math.min(360, hlW + hvW + 40);
-      roundRect(ctx, 72, 194, histBoxW, 44, 14);
-      ctx.fillStyle = '#121215'; ctx.fill();
-      ctx.font = '700 13px "Noto Sans TC", sans-serif';
-      ctx.fillStyle = '#A0A0AA';
-      ctx.fillText(histLbl, 86, 221);
-      ctx.font = '800 19px "JetBrains Mono", "Noto Sans TC", sans-serif';
+      const histBoxX = 354, histBoxY = 64, histBoxW = 180, histBoxH = 168;
+      roundRect(ctx, histBoxX, histBoxY, histBoxW, histBoxH, 22);
+      ctx.fillStyle = '#121215';
+      ctx.fill();
+
+      ctx.textAlign = 'right';
+      const histRightX = histBoxX + histBoxW - 16;
+      ctx.font = '900 16px "Noto Sans TC", sans-serif';
+      ctx.fillStyle = '#D2D2DC';
+      ctx.fillText(`總${histTotals.verb}`, histRightX, 94);
+
       ctx.fillStyle = '#F2F2F5';
-      ctx.fillText(histVal, 86 + hlW + 12, 222);
+      ctx.font = '800 44px "JetBrains Mono", monospace';
+      ctx.fillText(fmtNum(histTotals.absNet), histRightX - 28, 154);
+      ctx.font = '900 22px "Noto Sans TC", sans-serif';
+      ctx.fillText('豆', histRightX, 152);
+
+      ctx.font = '700 14px "Noto Sans TC", sans-serif';
+      ctx.fillStyle = '#8E8E98';
+      ctx.fillText('歷史累積', histRightX, 196);
+      ctx.textAlign = 'left';
 
       if (isWin) {
-        roundRect(ctx, W - 266, 62, 198, 166, 22);
+        roundRect(ctx, W - 254, 64, 186, 168, 22);
         ctx.fillStyle = 'rgba(255, 255, 255, 0.44)';
         ctx.fill();
         ctx.strokeStyle = winColor;
