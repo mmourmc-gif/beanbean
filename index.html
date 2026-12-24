@@ -2059,6 +2059,18 @@
         setDate(shiftDate(todayStr(), Number(btn.dataset.qday)));
       };
     });
+    $('date-input-wrap').onclick = () => {
+      const dp = $('date-picker');
+      if (dp && typeof dp.showPicker === 'function') {
+        try { dp.showPicker(); } catch {}
+      }
+    };
+    document.querySelectorAll('[data-qday]').forEach(btn => {
+      btn.onclick = () => {
+        hopEl(btn);
+        setDate(shiftDate(todayStr(), Number(btn.dataset.qday)));
+      };
+    });
 
     // ==================== 起訖打卡 & 規格套用 ====================
     function savePunchField(field, ts) {
